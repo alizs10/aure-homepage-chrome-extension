@@ -42,7 +42,13 @@ export function useMoodTracker() {
     const todayStr = useCurrentDateString();
 
     const todayMood = useMemo(() => {
-        return data.find(item => item.date === todayStr) ?? null;
+        const matches = data.filter(item => item.date === todayStr);
+        if (matches.length === 0) return null;
+        return matches.reduce((latest, item) => {
+            const latestTime = latest.updatedAt ?? latest.createdAt ?? latest.id;
+            const itemTime = item.updatedAt ?? item.createdAt ?? item.id;
+            return itemTime >= latestTime ? item : latest;
+        });
     }, [data, todayStr]);
 
 

@@ -43,9 +43,11 @@ Implemented in [`src/lib/sync/merge-pure.ts`](src/lib/sync/merge-pure.ts) and [`
 - **Schema version guard:** Blocks pulling remote payloads created by a newer extension `schemaVersion` until the local extension is updated.
 
 ### 2.4 Optional Client-Side Encryption
-Implemented in [`src/lib/sync/crypto.ts`](src/lib/sync/crypto.ts) using the browser's built-in Web Crypto API:
+Implemented in [`src/lib/sync/crypto.ts`](src/lib/sync/crypto.ts) and [`src/lib/sync/keystore.ts`](src/lib/sync/keystore.ts) using the browser's built-in Web Crypto API:
 - Key derivation: `PBKDF2-SHA256` (310,000 iterations, random 16-byte salt).
 - Cipher: `AES-256-GCM` (random 12-byte IV per upload) wrapped in an `EncryptedEnvelope`.
+- Local key storage: The passphrase is imported once into a **non-extractable** PBKDF2 `CryptoKey` (`extractable: false`) stored in a dedicated IndexedDB keystore (`aure-sync-keystore`), so the plaintext passphrase is never written to `browser.storage.local` or exposed in the UI.
+- Safe passphrase updates & unlocking: [`updateSyncEncryption`](src/lib/sync/engine.ts) decrypts remote state with the previous key (falling back to the newly entered key if another device rotated the passphrase) before re-encrypting `aure-state.json` and active wallpaper blobs. Disconnecting or resetting settings deletes the stored `CryptoKey`.
 
 ### 2.5 Background Scheduling & Live Tab Refresh
 - **Background worker** ([`src/background.ts`](src/background.ts)): Runs periodic sync via `browser.alarms` (default: every 15 minutes), debounced sync (~9s after local edits), startup sync (throttled), and on-demand `SYNC_NOW` requests, guarded by `navigator.locks` single-flight locking in [`src/lib/sync/engine.ts`](src/lib/sync/engine.ts).
@@ -58,14 +60,15 @@ Implemented in [`src/lib/sync/crypto.ts`](src/lib/sync/crypto.ts) using the brow
 
 ## 3. User Flow
 
-1. **First Device:**
-   - Open **Settings → Sync** ([`src/components/settings/components/tabs-details/sync-tab-details/SyncTabDetails.tsx`](src/components/settings/components/tabs-details/sync-tab-details/SyncTabDetails.tsx)).
-   - Click **Continue with Google Drive**, grant optional Google host permissions, and sign in with your Google account.
-   - Optionally enable **Password Encryption** with a passphrase.
-   - Configure automatic sync toggle and sync frequency (`5m`, `15m`, `30m`, `60m`, or `Manual only`).
-2. **Additional Devices (Chrome or Firefox):**
-   - On the Welcome Wizard ([`src/components/wizard/components/WizardWelcome.tsx`](src/components/wizard/components/WizardWelcome.tsx)), click **Continue with Google Drive** under **Sync from Google Drive** (or connect later in **Settings → Sync**).
-   - Existing settings, bookmarks, widgets, and custom wallpapers are pulled and restored automatically.
+1. **First Device / New Setup (Welcome Wizard):**
+   - On the Welcome Wizard ([`src/components/wizard/components/WizardWelcome.tsx`](src/components/wizard/components/WizardWelcome.tsx)), choose **Sync from Google Drive**, **Restore from Backup**, or **or create a new profile** below.
+   - If the remote Google Drive data is encrypted, [`UnlockSyncModal`](src/components/sync/UnlockSyncModal.tsx) prompts for the sync passphrase immediately and restores your profile.
+2. **Connecting from Settings → Sync:**
+   - Open **Settings → Sync** ([`src/components/settings/components/tabs-details/sync-tab-details/SyncTabDetails.tsx`](src/components/settings/components/tabs-details/sync-tab-details/SyncTabDetails.tsx)) and click **Continue with Google Drive**.
+   - If Google Drive already contains `aure-state.json`, encrypted data is unlocked first via [`UnlockSyncModal`](src/components/sync/UnlockSyncModal.tsx), then [`ExistingRemoteDataModal`](src/components/sync/ExistingRemoteDataModal.tsx) lets you choose **Use Google Drive data (Recommended)** (replace local) or **Merge both**.
+   - Configure **Automatic Background Sync** (and **Sync Frequency** `5m`, `15m`, `30m`, `60m` when enabled; **Sync Now** also works manually when automatic sync is paused) and **Password Encryption (Optional)**.
+3. **Additional Devices (Chrome or Firefox):**
+   - Sign in with Google on the Welcome Wizard (or **Settings → Sync**) and enter your passphrase if encrypted. Existing settings, bookmarks, widgets, and custom wallpapers are pulled and restored automatically.
 
 ---
 
@@ -80,7 +83,7 @@ Authentication uses serverless OAuth 2.0 Implicit Grant (`response_type=token`) 
 3. Create an OAuth 2.0 Client ID (**Application type: `Web application`**) and set `VITE_GOOGLE_CLIENT_ID=<your-client-id>` in `.env`.
 4. Add your extension's redirect URIs (`browser.identity.getRedirectURL('oauth2')`) under **Authorized redirect URIs**:
    - **Chrome** (pinned via `key` in [`manifest.config.ts`](manifest.config.ts)): `https://clbjnlnmebebcfdfkgcioninpeaakpbl.chromiumapp.org/oauth2`
-   - **Firefox**: Load the extension, open **Settings → Sync → Use a custom OAuth Client ID → Copy OAuth Redirect URI** (`https://<hash>.extensions.allizom.org/oauth2`).
+   - **Firefox**: Load the extension, open the extension's background/page DevTools console, and run `browser.identity.getRedirectURL('oauth2')` (`https://<hash>.extensions.allizom.org/oauth2`).
 
 ---
 
@@ -89,14 +92,17 @@ Authentication uses serverless OAuth 2.0 Implicit Grant (`response_type=token`) 
 ### Added
 - `src/lib/sync/types.ts` — Sync schemas, config/status types, and `SyncProvider` contract
 - `src/lib/sync/tracker.ts` — Dexie `creating`/`updating`/`deleting` hooks and initial metadata seeding
-- `src/lib/sync/crypto.ts` — Web Crypto `PBKDF2` + `AES-256-GCM` encryption and `SHA-256` hashing
+- `src/lib/sync/crypto.ts` — Web Crypto `PBKDF2` + `AES-256-GCM` encryption, `SHA-256` hashing, and `isEncryptedSyncError`
+- `src/lib/sync/keystore.ts` — Dedicated IndexedDB keystore (`aure-sync-keystore`) for non-extractable `CryptoKey` storage
 - `src/lib/sync/merge-pure.ts` — Pure LWW state merge and tombstone compaction logic
 - `src/lib/sync/merge.ts` — Local state snapshot builder and atomic Dexie apply logic
 - `src/lib/sync/providers/gdrive.ts` — Google Drive `appDataFolder` REST v3 + OAuth2 `launchWebAuthFlow` provider
-- `src/lib/sync/engine.ts` — Single-flight sync orchestrator and status/config persistence
+- `src/lib/sync/engine.ts` — Single-flight sync orchestrator, abort/reset-epoch guards, and status/config persistence
 - `src/lib/sync/reload.ts` — Cross-tab Zustand store reloader and background sync trigger
-- `src/lib/sync/actions.ts` — Shared connect-and-sync workflow used by Settings and Wizard
+- `src/lib/sync/actions.ts` — Shared connect-and-sync, remote-check, and passphrase verification workflows
 - `src/lib/sync/index.ts` — Barrel exports
+- `src/components/sync/UnlockSyncModal.tsx` — Passphrase unlock modal shared by Wizard and Settings
+- `src/components/sync/ExistingRemoteDataModal.tsx` — Existing remote data conflict choice modal (**Use Google Drive data** vs **Merge both**)
 - `src/components/settings/components/tabs-details/sync-tab-details/SyncTabDetails.tsx` — Settings Sync tab UI
 - `tests/sync.test.ts` — Unit tests for encryption and merge logic
 

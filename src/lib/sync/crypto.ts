@@ -11,6 +11,15 @@ export class SyncEncryptionError extends Error {
     }
 }
 
+export function isEncryptedSyncError(err: unknown): boolean {
+    if (err instanceof SyncEncryptionError) return true;
+    const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+    return (
+        (msg.includes('encrypted') && msg.includes('passphrase')) ||
+        msg.includes('failed to decrypt remote sync data')
+    );
+}
+
 function toBase64(bytes: Uint8Array): string {
     let binary = '';
     const chunkSize = 0x8000;
@@ -46,19 +55,30 @@ export async function sha256Hex(input: string): Promise<string> {
     return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function deriveAesKey(
-    passphrase: string,
-    salt: Uint8Array,
-    iterations: number,
-    usage: KeyUsage[]
-): Promise<CryptoKey> {
-    const keyMaterial = await crypto.subtle.importKey(
+export async function importPassphraseKey(passphrase: string): Promise<CryptoKey> {
+    if (!passphrase) {
+        throw new SyncEncryptionError('Encryption passphrase cannot be empty.');
+    }
+
+    return crypto.subtle.importKey(
         'raw',
         new TextEncoder().encode(passphrase),
         'PBKDF2',
         false,
         ['deriveKey']
     );
+}
+
+async function deriveAesKey(
+    passphraseOrKey: string | CryptoKey,
+    salt: Uint8Array,
+    iterations: number,
+    usage: KeyUsage[]
+): Promise<CryptoKey> {
+    const keyMaterial =
+        typeof passphraseOrKey === 'string'
+            ? await importPassphraseKey(passphraseOrKey)
+            : passphraseOrKey;
 
     const saltBuffer = new Uint8Array(salt).buffer;
 
@@ -89,14 +109,17 @@ export function isEncryptedEnvelope(value: unknown): value is EncryptedEnvelope 
     );
 }
 
-export async function encryptBytes(plainBytes: Uint8Array, passphrase: string): Promise<Uint8Array> {
-    if (!passphrase) {
+export async function encryptBytes(
+    plainBytes: Uint8Array,
+    passphraseOrKey: string | CryptoKey
+): Promise<Uint8Array> {
+    if (!passphraseOrKey) {
         throw new SyncEncryptionError('Encryption passphrase cannot be empty.');
     }
 
     const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
     const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
-    const key = await deriveAesKey(passphrase, salt, PBKDF2_ITERATIONS, ['encrypt']);
+    const key = await deriveAesKey(passphraseOrKey, salt, PBKDF2_ITERATIONS, ['encrypt']);
 
     const plainBuffer = new Uint8Array(plainBytes).buffer;
     const cipherBuffer = await crypto.subtle.encrypt(
@@ -119,7 +142,10 @@ export async function encryptBytes(plainBytes: Uint8Array, passphrase: string): 
     return encodeJsonToBytes(envelope);
 }
 
-export async function decryptBytes(bytes: Uint8Array, passphrase?: string): Promise<Uint8Array> {
+export async function decryptBytes(
+    bytes: Uint8Array,
+    passphraseOrKey?: string | CryptoKey
+): Promise<Uint8Array> {
     let parsed: unknown;
     try {
         parsed = decodeBytesToJson<unknown>(bytes);
@@ -132,7 +158,7 @@ export async function decryptBytes(bytes: Uint8Array, passphrase?: string): Prom
         return bytes;
     }
 
-    if (!passphrase) {
+    if (!passphraseOrKey) {
         throw new SyncEncryptionError(
             'Remote sync data is encrypted. Enter your sync passphrase to decrypt it.'
         );
@@ -142,7 +168,12 @@ export async function decryptBytes(bytes: Uint8Array, passphrase?: string): Prom
         const salt = fromBase64(parsed.salt);
         const iv = fromBase64(parsed.iv);
         const ciphertext = fromBase64(parsed.ciphertext);
-        const key = await deriveAesKey(passphrase, salt, parsed.iterations || PBKDF2_ITERATIONS, ['decrypt']);
+        const key = await deriveAesKey(
+            passphraseOrKey,
+            salt,
+            parsed.iterations || PBKDF2_ITERATIONS,
+            ['decrypt']
+        );
 
         const plainBuffer = await crypto.subtle.decrypt(
             { name: 'AES-GCM', iv: new Uint8Array(iv).buffer },

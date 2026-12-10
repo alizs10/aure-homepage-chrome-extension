@@ -199,9 +199,12 @@ export async function buildLocalSyncState(): Promise<SyncStatePayload> {
 
 export async function applyMergedStateToLocal(
     merged: SyncStatePayload,
-    pulledWallpaperBlobs: Map<string, WallpaperBlobPayload>
+    pulledWallpaperBlobs: Map<string, WallpaperBlobPayload>,
+    shouldAbort?: () => Promise<boolean>
 ): Promise<void> {
+    let applied = false;
     await runWithSyncSuppressed(async () => {
+        if (await shouldAbort?.()) return;
         const existingSyncRecords = await db.syncRecords.toArray();
         const existingLocalKeyBySyncId = new Map<string, string>();
         for (const meta of existingSyncRecords) {
@@ -344,6 +347,8 @@ export async function applyMergedStateToLocal(
             db.syncRecords,
         ];
 
+        if (await shouldAbort?.()) return;
+
         await db.transaction('rw', tablesForTx, async () => {
             for (const tableName of STRUCTURED_SYNCED_TABLES) {
                 const table = db.table(tableName);
@@ -365,6 +370,13 @@ export async function applyMergedStateToLocal(
             }
         });
 
+        if (await shouldAbort?.()) {
+            await db.transaction('rw', tablesForTx, async () => {
+                await Promise.all(tablesForTx.map((t) => t.clear()));
+            });
+            return;
+        }
+
         // Update settings in storage.local
         if (merged.settings) {
             const nextSettings = { ...merged.settings.values } as Settings;
@@ -379,12 +391,36 @@ export async function applyMergedStateToLocal(
                 nextSettings.wallpaper = 'default';
             }
 
+            if (await shouldAbort?.()) {
+                await db.transaction('rw', tablesForTx, async () => {
+                    await Promise.all(tablesForTx.map((t) => t.clear()));
+                });
+                return;
+            }
+
             await browser.storage.local.set({
                 [STORAGE_KEYS.settings]: nextSettings,
                 [SYNC_STORAGE_KEYS.settingsMeta]: merged.settings.meta,
             });
+
+            if (await shouldAbort?.()) {
+                await Promise.all([
+                    browser.storage.local.remove([
+                        STORAGE_KEYS.settings,
+                        SYNC_STORAGE_KEYS.settingsMeta,
+                    ]),
+                    db.transaction('rw', tablesForTx, async () => {
+                        await Promise.all(tablesForTx.map((t) => t.clear()));
+                    }),
+                ]);
+                return;
+            }
         }
+
+        applied = true;
     });
 
-    broadcastSyncDataApplied();
+    if (applied) {
+        broadcastSyncDataApplied();
+    }
 }

@@ -1,6 +1,7 @@
 // background.ts
 import browser, { type Runtime } from 'webextension-polyfill';
 import {
+    abortActiveSync,
     getSyncConfig,
     getSyncStatus,
     runSyncNow,
@@ -235,6 +236,13 @@ browser.runtime.onMessage.addListener(async (rawMessage: unknown, sender: Runtim
     }
 
     if (action === 'SYNC_CONFIGURE_ALARM') {
+        await configurePeriodicSyncAlarm();
+        return { ok: true };
+    }
+
+    if (action === 'SYNC_ABORT') {
+        abortActiveSync();
+        await browser.alarms.clear(DEBOUNCED_SYNC_ALARM).catch(() => {});
         await configurePeriodicSyncAlarm();
         return { ok: true };
     }

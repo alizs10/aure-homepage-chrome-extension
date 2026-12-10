@@ -5,6 +5,7 @@ import type { Settings } from "../types";
 import { STORAGE_KEYS, SYNC_STORAGE_KEYS } from "@/constants/storage_keys";
 import { db } from "@/lib/db";
 import { isSyncApplying, triggerDebouncedSyncNotification } from "@/lib/sync/tracker";
+import { deletePassphraseKey } from "@/lib/sync/keystore";
 
 // 🌟 Cross-Tab Sync Setup
 const TAB_ID = typeof crypto !== 'undefined' && crypto.randomUUID
@@ -153,13 +154,24 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
     },
 
     clear: async () => {
-        // 1. Clear known settings keys
+        // 1. Signal any in-flight sync to abort immediately (never block reset on network/sync lock)
+        await Promise.all([
+            storage.set(SYNC_STORAGE_KEYS.resetEpoch, Date.now()),
+            storage.remove(SYNC_STORAGE_KEYS.syncConfig),
+            storage.remove(SYNC_STORAGE_KEYS.syncStatus),
+        ]);
+
+        // 2. Clear known settings & keystore
         await Promise.all([
             ...Object.values(STORAGE_KEYS).map((key) => storage.remove(key)),
             storage.remove(SYNC_STORAGE_KEYS.settingsMeta),
+            deletePassphraseKey().catch(() => {}),
         ]);
 
-        // 2. Clear IndexedDB
+        // 3. Abort any active sync & stop background sync alarms
+        await browser.runtime.sendMessage({ type: 'SYNC_ABORT' }).catch(() => {});
+
+        // 4. Clear IndexedDB
         await Promise.all(db.tables.map((table) => table.clear()));
 
         set({ settings: null });

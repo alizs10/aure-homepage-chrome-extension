@@ -83,10 +83,35 @@ export const useMoodTrackerStore = create<MoodTrackerState>((set, get) => ({
 
     initialize: async () => {
         const moods = await MoodRepository.getAll();
+        // Multi-device sync can leave multiple mood rows for the same date (from different syncIds).
+        // Keep the most recently updated entry per date and remove stale duplicates.
+        const latestByDate = new Map<string, MoodHistory>();
+        const duplicateIds: number[] = [];
+
+        for (const item of moods) {
+            const existing = latestByDate.get(item.date);
+            if (!existing) {
+                latestByDate.set(item.date, item);
+                continue;
+            }
+            const itemTime = item.updatedAt ?? item.createdAt ?? item.id;
+            const existingTime = existing.updatedAt ?? existing.createdAt ?? existing.id;
+            if (itemTime >= existingTime) {
+                duplicateIds.push(existing.id);
+                latestByDate.set(item.date, item);
+            } else {
+                duplicateIds.push(item.id);
+            }
+        }
+
+        if (duplicateIds.length > 0) {
+            await Promise.all(duplicateIds.map((id) => MoodRepository.remove(id)));
+        }
+
         const settings = useSettingsStore.getState().settings;
         const showChartPref = settings?.widgetPreferences?.['mood-tracker']?.showChart ?? false;
         set({
-            data: moods,
+            data: Array.from(latestByDate.values()),
             showChart: showChartPref,
             loading: false,
         });

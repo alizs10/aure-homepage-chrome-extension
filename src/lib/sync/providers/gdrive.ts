@@ -32,7 +32,8 @@ export function getDefaultGoogleClientId(): string {
 
 export async function authorizeGoogleDrive(
     clientId: string,
-    interactive = true
+    interactive = true,
+    loginHint?: string
 ): Promise<GoogleDriveConfig> {
     if (!clientId.trim()) {
         throw new Error('A Google OAuth Client ID is required to connect Google Drive.');
@@ -53,6 +54,9 @@ export async function authorizeGoogleDrive(
     authUrl.searchParams.set('scope', DRIVE_SCOPE);
     authUrl.searchParams.set('state', state);
     authUrl.searchParams.set('prompt', interactive ? 'select_account' : 'none');
+    if (!interactive && loginHint) {
+        authUrl.searchParams.set('login_hint', loginHint);
+    }
 
     const callbackUrl = await browser.identity.launchWebAuthFlow({
         url: authUrl.toString(),
@@ -110,9 +114,11 @@ export async function authorizeGoogleDrive(
 export class GoogleDriveSyncProvider implements SyncProvider {
     readonly id = 'gdrive' as const;
     private config: GoogleDriveConfig;
+    private signal?: AbortSignal;
 
-    constructor(config: GoogleDriveConfig) {
+    constructor(config: GoogleDriveConfig, signal?: AbortSignal) {
         this.config = { ...config };
+        this.signal = signal;
     }
 
     private async persistTokens() {
@@ -146,7 +152,11 @@ export class GoogleDriveSyncProvider implements SyncProvider {
         }
 
         try {
-            const renewed = await authorizeGoogleDrive(this.config.clientId, false);
+            const renewed = await authorizeGoogleDrive(
+                this.config.clientId,
+                false,
+                this.config.accountEmail
+            );
             this.config = {
                 ...this.config,
                 ...renewed,
@@ -156,15 +166,21 @@ export class GoogleDriveSyncProvider implements SyncProvider {
             return renewed.accessToken!;
         } catch {
             throw new Error(
-                'Google Drive session expired. Open Sync settings and click "Reconnect Google Drive".'
+                'Google Drive session expired. Open Sync settings and click "Reconnect".'
             );
         }
     }
 
     private async fetchWithAuth(input: string, init?: RequestInit): Promise<Response> {
+        if (this.signal?.aborted) {
+            throw new DOMException('Sync aborted', 'AbortError');
+        }
+
         const token = await this.getValidAccessToken(false);
+        const signal = init?.signal ?? this.signal;
         const res = await fetch(input, {
             ...init,
+            signal,
             headers: {
                 ...(init?.headers ?? {}),
                 Authorization: `Bearer ${token}`,
@@ -175,6 +191,7 @@ export class GoogleDriveSyncProvider implements SyncProvider {
             const freshToken = await this.getValidAccessToken(true);
             return fetch(input, {
                 ...init,
+                signal,
                 headers: {
                     ...(init?.headers ?? {}),
                     Authorization: `Bearer ${freshToken}`,

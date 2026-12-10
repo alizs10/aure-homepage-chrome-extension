@@ -6,8 +6,14 @@ import {
     decryptBytes,
     encodeJsonToBytes,
     encryptBytes,
+    importPassphraseKey,
     isEncryptedEnvelope,
 } from './crypto';
+import {
+    deletePassphraseKey,
+    loadPassphraseKey,
+    savePassphraseKey,
+} from './keystore';
 import {
     applyMergedStateToLocal,
     buildLocalSyncState,
@@ -41,6 +47,11 @@ const syncStatusChannel =
     typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('aure_sync') : null;
 
 let activeSyncPromise: Promise<SyncStatus> | null = null;
+let activeSyncAbortController: AbortController | null = null;
+
+export function abortActiveSync(): void {
+    activeSyncAbortController?.abort();
+}
 
 export async function getSyncConfig(): Promise<SyncConfig> {
     const res = await browser.storage.local.get(SYNC_STORAGE_KEYS.syncConfig);
@@ -72,30 +83,71 @@ async function setSyncStatus(status: SyncStatus): Promise<void> {
     syncStatusChannel?.postMessage({ type: 'SYNC_STATUS_UPDATED', status });
 }
 
-export function createSyncProvider(config: SyncConfig): SyncProvider {
+export function createSyncProvider(config: SyncConfig, signal?: AbortSignal): SyncProvider {
     if (config.provider === 'gdrive') {
         if (!config.gdrive?.clientId || !config.gdrive?.accessToken) {
             throw new Error('Google Drive is not connected.');
         }
-        return new GoogleDriveSyncProvider(config.gdrive);
+        return new GoogleDriveSyncProvider(config.gdrive, signal);
     }
 
     throw new Error('Google Drive sync is not configured.');
 }
 
-async function encodeAndMaybeEncrypt(value: unknown, config: SyncConfig): Promise<Uint8Array> {
+async function resolveEncryptionKey(config: SyncConfig): Promise<CryptoKey | undefined> {
+    if (!config.encryptionEnabled) {
+        return undefined;
+    }
+
+    const storedKey = await loadPassphraseKey();
+    if (storedKey) {
+        if (config.encryptionPassphrase !== undefined) {
+            const { encryptionPassphrase: _legacy, ...sanitized } = config;
+            await saveSyncConfig(sanitized);
+        }
+        return storedKey;
+    }
+
+    // Migrate legacy plaintext passphrase from storage.local into non-extractable IndexedDB CryptoKey
+    if (config.encryptionPassphrase) {
+        const key = await importPassphraseKey(config.encryptionPassphrase);
+        await savePassphraseKey(key);
+        const { encryptionPassphrase: _legacy, ...sanitized } = config;
+        await saveSyncConfig(sanitized);
+        return key;
+    }
+
+    return undefined;
+}
+
+async function encodeAndMaybeEncrypt(
+    value: unknown,
+    key?: CryptoKey
+): Promise<Uint8Array> {
     const raw = encodeJsonToBytes(value);
-    if (config.encryptionEnabled && config.encryptionPassphrase) {
-        return encryptBytes(raw, config.encryptionPassphrase);
+    if (key) {
+        return encryptBytes(raw, key);
     }
     return raw;
 }
 
 async function maybeDecryptAndDecode<T>(
     bytes: Uint8Array,
-    config: SyncConfig
-): Promise<{ data: T; wasEncrypted: boolean }> {
-    const plain = await decryptBytes(bytes, config.encryptionPassphrase);
+    key?: CryptoKey,
+    fallbackKey?: CryptoKey
+): Promise<{ data: T; wasEncrypted: boolean; usedFallback: boolean }> {
+    let plain: Uint8Array;
+    let usedFallback = false;
+    try {
+        plain = await decryptBytes(bytes, key);
+    } catch (err) {
+        if (fallbackKey && fallbackKey !== key) {
+            plain = await decryptBytes(bytes, fallbackKey);
+            usedFallback = true;
+        } else {
+            throw err;
+        }
+    }
     let wasEncrypted: boolean;
     try {
         wasEncrypted = isEncryptedEnvelope(decodeBytesToJson<unknown>(bytes));
@@ -105,6 +157,7 @@ async function maybeDecryptAndDecode<T>(
     return {
         data: decodeBytesToJson<T>(plain),
         wasEncrypted,
+        usedFallback,
     };
 }
 
@@ -115,7 +168,36 @@ export async function testSyncProviderConnection(
     return provider.testConnection();
 }
 
-async function executeSyncCycle(config: SyncConfig, provider: SyncProvider): Promise<SyncStatus> {
+export type SyncStrategy = 'merge' | 'use-remote';
+
+interface SyncCryptoContext {
+    readKey?: CryptoKey;
+    fallbackReadKey?: CryptoKey;
+    writeKey?: CryptoKey;
+    shouldEncrypt: boolean;
+    forceReencrypt?: boolean;
+    strategy?: SyncStrategy;
+}
+
+async function getResetEpoch(): Promise<number> {
+    const res = await browser.storage.local.get(SYNC_STORAGE_KEYS.resetEpoch);
+    return (res[SYNC_STORAGE_KEYS.resetEpoch] as number | undefined) ?? 0;
+}
+
+async function isSyncAborted(startEpoch: number): Promise<boolean> {
+    const [latest, currentEpoch] = await Promise.all([getSyncConfig(), getResetEpoch()]);
+    return currentEpoch !== startEpoch || latest.provider !== 'gdrive' || !latest.gdrive?.accessToken;
+}
+
+async function executeSyncCycle(
+    provider: SyncProvider,
+    cryptoCtx: SyncCryptoContext,
+    signal?: AbortSignal
+): Promise<SyncStatus> {
+    const startEpoch = await getResetEpoch();
+    if (signal?.aborted || (await isSyncAborted(startEpoch))) {
+        return DEFAULT_SYNC_STATUS;
+    }
     const previousStatus = await getSyncStatus();
     const attemptTime = Date.now();
 
@@ -139,23 +221,43 @@ async function executeSyncCycle(config: SyncConfig, provider: SyncProvider): Pro
         let wallpapersToPush: string[] = [];
         let wallpapersToDelete: string[] = [];
 
-        if (remote) {
-            const { data: remoteState, wasEncrypted } = await maybeDecryptAndDecode<SyncStatePayload>(
-                remote.bytes,
-                config
-            );
-            const merged = mergeSyncStates(localState, remoteState);
-            mergedState = merged.mergedState;
-            localChanged = merged.localChanged;
-            remoteChanged = merged.remoteChanged;
-            pulledCount = merged.pulledCount;
-            pushedCount = merged.pushedCount;
-            wallpapersToPull = merged.wallpapersToPull;
-            wallpapersToPush = merged.wallpapersToPush;
-            wallpapersToDelete = merged.wallpapersToDelete;
+        let activeReadKey = cryptoCtx.readKey;
 
-            const shouldEncrypt = Boolean(config.encryptionEnabled && config.encryptionPassphrase);
-            if (wasEncrypted !== shouldEncrypt) {
+        if (remote) {
+            const { data: remoteState, wasEncrypted, usedFallback } =
+                await maybeDecryptAndDecode<SyncStatePayload>(
+                    remote.bytes,
+                    cryptoCtx.readKey,
+                    cryptoCtx.fallbackReadKey
+                );
+            if (usedFallback && cryptoCtx.fallbackReadKey) {
+                activeReadKey = cryptoCtx.fallbackReadKey;
+            }
+
+            if (cryptoCtx.strategy === 'use-remote') {
+                mergedState = remoteState;
+                localChanged = true;
+                remoteChanged = false;
+                pulledCount =
+                    Object.values(remoteState.tables).reduce((sum, list) => sum + list.length, 0) +
+                    remoteState.wallpapers.length +
+                    (remoteState.settings ? 1 : 0);
+                wallpapersToPull = remoteState.wallpapers
+                    .filter((w) => w.deletedAt === null)
+                    .map((w) => w.syncId);
+            } else {
+                const merged = mergeSyncStates(localState, remoteState);
+                mergedState = merged.mergedState;
+                localChanged = merged.localChanged;
+                remoteChanged = merged.remoteChanged;
+                pulledCount = merged.pulledCount;
+                pushedCount = merged.pushedCount;
+                wallpapersToPull = merged.wallpapersToPull;
+                wallpapersToPush = merged.wallpapersToPush;
+                wallpapersToDelete = merged.wallpapersToDelete;
+            }
+
+            if (wasEncrypted !== cryptoCtx.shouldEncrypt || cryptoCtx.forceReencrypt) {
                 remoteChanged = true;
                 const activeWpIds = mergedState.wallpapers
                     .filter((w) => w.deletedAt === null)
@@ -178,22 +280,39 @@ async function executeSyncCycle(config: SyncConfig, provider: SyncProvider): Pro
         // 1. Pull missing/updated wallpaper blobs before updating local DB
         const pulledWallpaperBlobs = new Map<string, WallpaperBlobPayload>();
         for (const wpId of wallpapersToPull) {
+            if (signal?.aborted || (await isSyncAborted(startEpoch))) {
+                return DEFAULT_SYNC_STATUS;
+            }
             const blobBytes = await provider.pullBlob(wpId);
             if (blobBytes) {
                 const { data: decoded } = await maybeDecryptAndDecode<WallpaperBlobPayload>(
                     blobBytes,
-                    config
+                    activeReadKey
                 );
                 pulledWallpaperBlobs.set(wpId, decoded);
             }
         }
 
+        // Abort before writing if user reset settings or disconnected while sync was in-flight
+        if (signal?.aborted || (await isSyncAborted(startEpoch))) {
+            return DEFAULT_SYNC_STATUS;
+        }
+
         // 2. Apply merged state locally if anything changed locally
         if (localChanged) {
-            await applyMergedStateToLocal(mergedState, pulledWallpaperBlobs);
+            await applyMergedStateToLocal(
+                mergedState,
+                pulledWallpaperBlobs,
+                async () => Boolean(signal?.aborted) || (await isSyncAborted(startEpoch))
+            );
+        }
+
+        if (signal?.aborted || (await isSyncAborted(startEpoch))) {
+            return DEFAULT_SYNC_STATUS;
         }
 
         // 3. Push new/updated wallpaper blobs & delete removed ones
+        const writeKey = cryptoCtx.shouldEncrypt ? cryptoCtx.writeKey : undefined;
         for (const wpId of wallpapersToPush) {
             const wp = await db.wallpapers.get(wpId);
             if (wp) {
@@ -201,7 +320,7 @@ async function executeSyncCycle(config: SyncConfig, provider: SyncProvider): Pro
                     id: wp.id,
                     variants: wp.variants,
                 };
-                const bytes = await encodeAndMaybeEncrypt(blobPayload, config);
+                const bytes = await encodeAndMaybeEncrypt(blobPayload, writeKey);
                 await provider.pushBlob(wpId, bytes);
             }
         }
@@ -213,7 +332,7 @@ async function executeSyncCycle(config: SyncConfig, provider: SyncProvider): Pro
         // 4. Push merged state if remote needs update
         let newEtag = remote?.etag;
         if (remoteChanged || !remote) {
-            const stateBytes = await encodeAndMaybeEncrypt(mergedState, config);
+            const stateBytes = await encodeAndMaybeEncrypt(mergedState, writeKey);
             const pushRes = await provider.pushState(stateBytes, remote?.etag);
             newEtag = pushRes.etag ?? newEtag;
         }
@@ -234,6 +353,9 @@ async function executeSyncCycle(config: SyncConfig, provider: SyncProvider): Pro
         await setSyncStatus(completedStatus);
         return completedStatus;
     } catch (err) {
+        if (signal?.aborted || (await isSyncAborted(startEpoch))) {
+            return DEFAULT_SYNC_STATUS;
+        }
         const message = err instanceof Error ? err.message : String(err);
         const failedStatus: SyncStatus = {
             ...previousStatus,
@@ -246,31 +368,103 @@ async function executeSyncCycle(config: SyncConfig, provider: SyncProvider): Pro
     }
 }
 
-export async function runSyncNow(): Promise<SyncStatus> {
+export async function runSyncNow(strategy: SyncStrategy = 'merge'): Promise<SyncStatus> {
     if (activeSyncPromise) {
         return activeSyncPromise;
     }
 
     const run = (async () => {
         const config = await getSyncConfig();
-        if (!config.enabled || config.provider !== 'gdrive') {
-            throw new Error('Google Drive sync is not enabled.');
+        if (config.provider !== 'gdrive' || !config.gdrive?.accessToken) {
+            throw new Error('Google Drive is not connected.');
+        }
+        if (config.pendingStrategyChoice) {
+            throw new Error('Finish choosing how to sync your existing Google Drive data first.');
         }
 
-        const provider = createSyncProvider(config);
+        const controller = new AbortController();
+        activeSyncAbortController = controller;
+        const provider = createSyncProvider(config, controller.signal);
+        const key = await resolveEncryptionKey(config);
+        const cryptoCtx: SyncCryptoContext = {
+            readKey: key,
+            writeKey: key,
+            shouldEncrypt: Boolean(config.encryptionEnabled && key),
+            strategy,
+        };
 
         if (typeof navigator !== 'undefined' && navigator.locks?.request) {
             return navigator.locks.request('aure_sync_lock', () =>
-                executeSyncCycle(config, provider)
+                executeSyncCycle(provider, cryptoCtx, controller.signal)
             );
         }
 
-        return executeSyncCycle(config, provider);
+        return executeSyncCycle(provider, cryptoCtx, controller.signal);
     })();
 
     activeSyncPromise = run.finally(() => {
         activeSyncPromise = null;
+        activeSyncAbortController = null;
     });
 
     return activeSyncPromise;
+}
+
+/**
+ * Safely updates encryption settings (enable, change passphrase, or disable).
+ * Derives a non-extractable PBKDF2 CryptoKey stored in IndexedDB so the plaintext
+ * passphrase is never persisted on disk.
+ */
+export async function updateSyncEncryption(
+    encryptionEnabled: boolean,
+    newPassphrase: string,
+    strategy: SyncStrategy = 'merge'
+): Promise<SyncConfig> {
+    const run = async (): Promise<SyncConfig> => {
+        const currentConfig = await getSyncConfig();
+        const currentKey = await resolveEncryptionKey(currentConfig);
+        const nextKey = encryptionEnabled ? await importPassphraseKey(newPassphrase) : undefined;
+
+        const { encryptionPassphrase: _legacy, ...restConfig } = currentConfig;
+        const nextConfig: SyncConfig = {
+            ...restConfig,
+            encryptionEnabled,
+        };
+
+        const isGdriveConnected =
+            currentConfig.provider === 'gdrive' && Boolean(currentConfig.gdrive?.accessToken);
+
+        if (isGdriveConnected) {
+            const hasCurrent = Boolean(currentConfig.encryptionEnabled && currentKey);
+            const readKey = hasCurrent ? currentKey : nextKey;
+            const fallbackReadKey = hasCurrent ? nextKey : undefined;
+            const forceReencrypt =
+                strategy === 'merge' &&
+                (Boolean(currentConfig.encryptionEnabled) !== encryptionEnabled || encryptionEnabled);
+            const provider = createSyncProvider(currentConfig);
+            await executeSyncCycle(provider, {
+                readKey,
+                fallbackReadKey,
+                writeKey: nextKey,
+                shouldEncrypt: encryptionEnabled,
+                forceReencrypt,
+                strategy,
+            });
+        }
+
+        if (encryptionEnabled && nextKey) {
+            await savePassphraseKey(nextKey);
+        } else {
+            await deletePassphraseKey();
+        }
+
+        await saveSyncConfig(nextConfig);
+        return nextConfig;
+    };
+
+    if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+        return navigator.locks.request('aure_sync_lock', run);
+    }
+
+    return run();
 }

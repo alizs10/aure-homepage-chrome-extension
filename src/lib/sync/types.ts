@@ -100,7 +100,11 @@ export interface SyncConfig {
     provider: SyncProviderId | null;
     autoSyncIntervalMinutes: number; // 0 = manual only
     encryptionEnabled: boolean;
-    /** Stored locally only after user enables encryption; never uploaded */
+    /** True while waiting for the user to choose 'use-remote' vs 'merge' on initial connect */
+    pendingStrategyChoice?: boolean;
+    /** True when initial connect found encrypted remote data that must be unlocked before choosing */
+    pendingNeedsUnlock?: boolean;
+    /** @deprecated Legacy plaintext field migrated automatically to non-extractable CryptoKey in IndexedDB */
     encryptionPassphrase?: string;
     gdrive?: GoogleDriveConfig;
 }

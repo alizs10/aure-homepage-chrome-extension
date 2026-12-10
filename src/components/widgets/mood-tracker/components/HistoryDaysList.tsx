@@ -28,7 +28,16 @@ export default function HistoryDaysList() {
     const dataMap = useMemo(() => {
         const map = new Map<string, typeof data[0]>();
         data.forEach(item => {
-            map.set(item.date, item);
+            const existing = map.get(item.date);
+            if (!existing) {
+                map.set(item.date, item);
+                return;
+            }
+            const existingTime = existing.updatedAt ?? existing.createdAt ?? existing.id;
+            const itemTime = item.updatedAt ?? item.createdAt ?? item.id;
+            if (itemTime >= existingTime) {
+                map.set(item.date, item);
+            }
         });
         return map;
     }, [data]);

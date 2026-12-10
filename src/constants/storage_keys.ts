@@ -9,6 +9,7 @@ export const SYNC_STORAGE_KEYS = {
     deviceId: 'aure_sync_device_id',
     syncConfig: 'aure_sync_config',
     syncStatus: 'aure_sync_status',
+    resetEpoch: 'aure_sync_reset_epoch',
 } as const;
 
 // LocalStorage keys (session-based, resets on browser restart)
