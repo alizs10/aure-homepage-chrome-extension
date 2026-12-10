@@ -1,9 +1,54 @@
 // background.ts
 import browser, { type Runtime } from 'webextension-polyfill';
+import {
+    getSyncConfig,
+    getSyncStatus,
+    runSyncNow,
+    testSyncProviderConnection,
+} from '@/lib/sync/engine';
+import type { SyncConfig } from '@/lib/sync/types';
 
 const POMODORO_NOTIFICATION_PREFIX = 'aure-pomodoro-complete';
 const LAST_NOTIFIED_STORAGE_KEY = 'pomodoroLastNotifiedEndTime';
+const PERIODIC_SYNC_ALARM = 'aure-periodic-sync';
+const DEBOUNCED_SYNC_ALARM = 'aure-debounced-sync';
+const STARTUP_SYNC_THROTTLE_MS = 2 * 60 * 1000;
 let lastNotifiedSessionEndTime: number | null = null;
+let lastStartupSyncAt = 0;
+
+async function configurePeriodicSyncAlarm() {
+    try {
+        const config = await getSyncConfig();
+        await browser.alarms.clear(PERIODIC_SYNC_ALARM);
+
+        if (config.enabled && config.provider && config.autoSyncIntervalMinutes > 0) {
+            const periodInMinutes = Math.max(1, config.autoSyncIntervalMinutes);
+            await browser.alarms.create(PERIODIC_SYNC_ALARM, {
+                delayInMinutes: periodInMinutes,
+                periodInMinutes,
+            });
+        }
+    } catch (err) {
+        console.warn('Failed to configure periodic sync alarm:', err);
+    }
+}
+
+void configurePeriodicSyncAlarm();
+
+browser.runtime.onInstalled.addListener(() => {
+    void configurePeriodicSyncAlarm();
+});
+
+browser.runtime.onStartup.addListener(() => {
+    void configurePeriodicSyncAlarm();
+    void getSyncConfig().then((config) => {
+        if (config.enabled && config.provider && config.autoSyncIntervalMinutes > 0) {
+            void runSyncNow().catch((err) => {
+                console.warn('Startup sync failed:', err);
+            });
+        }
+    });
+});
 
 async function recordNotifiedSessionEndTime(sessionEndTime: number | null) {
     lastNotifiedSessionEndTime = sessionEndTime;
@@ -76,6 +121,18 @@ async function showPomodoroNotification(title: string, message: string) {
 
 // 🌟 Listen for the background alarm (fires even if tab is closed)
 browser.alarms.onAlarm.addListener(async (alarm) => {
+    if (alarm.name === PERIODIC_SYNC_ALARM || alarm.name === DEBOUNCED_SYNC_ALARM) {
+        try {
+            const config = await getSyncConfig();
+            if (config.enabled && config.provider) {
+                await runSyncNow();
+            }
+        } catch (err) {
+            console.warn(`Background sync (${alarm.name}) failed:`, err);
+        }
+        return;
+    }
+
     if (alarm.name === 'pomodoro-session-end') {
         const result = await browser.storage.local.get('pomodoroAlarmContext');
 
@@ -124,8 +181,76 @@ browser.runtime.onMessage.addListener(async (rawMessage: unknown, sender: Runtim
         title?: string;
         body?: string;
         message?: string;
+        config?: SyncConfig;
     };
     const action = message.type || message.action;
+
+    if (action === 'SYNC_NOW') {
+        try {
+            const status = await runSyncNow();
+            return { ok: true, status };
+        } catch (err) {
+            return {
+                ok: false,
+                error: err instanceof Error ? err.message : String(err),
+            };
+        }
+    }
+
+    if (action === 'SYNC_SCHEDULE_DEBOUNCED') {
+        try {
+            const config = await getSyncConfig();
+            if (config.enabled && config.provider && config.autoSyncIntervalMinutes > 0) {
+                // MV3 alarms minimum reliable delay is ~0.1–1 minute depending on browser; use 0.15 min (~9s)
+                await browser.alarms.create(DEBOUNCED_SYNC_ALARM, {
+                    delayInMinutes: 0.15,
+                });
+            }
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, error: err instanceof Error ? err.message : String(err) };
+        }
+    }
+
+    if (action === 'SYNC_STARTUP_CHECK') {
+        try {
+            const now = Date.now();
+            if (now - lastStartupSyncAt < STARTUP_SYNC_THROTTLE_MS) {
+                return { ok: true, skipped: true };
+            }
+            const config = await getSyncConfig();
+            if (!config.enabled || !config.provider || config.autoSyncIntervalMinutes <= 0) {
+                return { ok: true, skipped: true };
+            }
+            const status = await getSyncStatus();
+            if (status.lastAttemptAt && now - status.lastAttemptAt < STARTUP_SYNC_THROTTLE_MS) {
+                return { ok: true, skipped: true };
+            }
+            lastStartupSyncAt = now;
+            const result = await runSyncNow();
+            return { ok: true, status: result };
+        } catch (err) {
+            return { ok: false, error: err instanceof Error ? err.message : String(err) };
+        }
+    }
+
+    if (action === 'SYNC_CONFIGURE_ALARM') {
+        await configurePeriodicSyncAlarm();
+        return { ok: true };
+    }
+
+    if (action === 'SYNC_TEST_CONNECTION') {
+        try {
+            const config = message.config ?? (await getSyncConfig());
+            const res = await testSyncProviderConnection(config);
+            return { ok: res.ok, details: res.details };
+        } catch (err) {
+            return {
+                ok: false,
+                details: err instanceof Error ? err.message : String(err),
+            };
+        }
+    }
 
     if (action === 'SET_POMODORO_ALARM') {
         await recordNotifiedSessionEndTime(null);

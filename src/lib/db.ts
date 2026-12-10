@@ -13,6 +13,8 @@ import type {
 } from '@/types/entities';
 import type { Wallpaper } from '@/types';
 import Dexie, { type Table } from 'dexie';
+import type { SyncRecordMeta } from '@/lib/sync/types';
+import { registerSyncHooks } from '@/lib/sync/tracker';
 
 export class NewTabDB extends Dexie {
     wallpapers!: Table<Wallpaper, string>;
@@ -30,6 +32,7 @@ export class NewTabDB extends Dexie {
     progresses!: Table<Progress, number>;
     progressLabels!: Table<ProgressLabel, number>;
     cachedFavicons!: Table<CachedFavicon, string>;
+    syncRecords!: Table<SyncRecordMeta, [string, string]>;
 
     constructor() {
         super('newtab-db');
@@ -57,6 +60,12 @@ export class NewTabDB extends Dexie {
         this.version(16).stores({
             routines: 'id',
         });
+
+        this.version(17).stores({
+            syncRecords: '[table+localKey], syncId, table, updatedAt, deletedAt',
+        });
+
+        registerSyncHooks(this);
     }
 }
 

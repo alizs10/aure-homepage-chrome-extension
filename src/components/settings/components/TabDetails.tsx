@@ -10,6 +10,7 @@ import BookmarksTabDetails from "./tabs-details/bookmarks-tab-details/BookmarksT
 import UserInfoTabDetails from "./tabs-details/user-info-tab-details/UserInfoTabDetails";
 import CommandsTabDetails from "./tabs-details/commands-tab-details/CommandsTabDetails";
 import PrivacyTabDetails from "./tabs-details/privacy-tab-details/PrivacyTabDetails";
+import SyncTabDetails from "./tabs-details/sync-tab-details/SyncTabDetails";
 
 export default function TabDetails() {
   const [searchParams] = useSearchParams();
@@ -39,6 +40,7 @@ export default function TabDetails() {
       </div>
 
       {activeTab === "user-information" && <UserInfoTabDetails />}
+      {activeTab === "sync" && <SyncTabDetails />}
       {activeTab === "preferences" && <PreferencesTabDetails />}
       {activeTab === "search" && <SearchTabDetails />}
       {activeTab === "bookmarks" && <BookmarksTabDetails />}

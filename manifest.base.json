@@ -3,7 +3,7 @@
   "name": "Aure Homepage",
   "version": "0.3.0",
   "description": "Custom New Tab",
-  "permissions": ["storage", "topSites", "notifications", "alarms", "history", "activeTab"],
+  "permissions": ["storage", "topSites", "notifications", "alarms", "history", "activeTab", "identity"],
   "optional_host_permissions": [
     "https://suggestqueries.google.com/*",
     "https://duckduckgo.com/*",
@@ -19,7 +19,9 @@
     "https://raw.githubusercontent.com/*",
     "https://*.geojs.io/*",
     "https://ipwho.is/*",
-    "https://flagcdn.com/*"
+    "https://flagcdn.com/*",
+    "https://www.googleapis.com/*",
+    "https://accounts.google.com/*"
   ],
   "chrome_url_overrides": {
     "newtab": "index.html"

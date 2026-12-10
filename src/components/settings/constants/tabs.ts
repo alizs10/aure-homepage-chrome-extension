@@ -1,5 +1,6 @@
 import {
   BookmarkIcon,
+  CloudIcon,
   InfoIcon,
   SearchIcon,
   ShieldIcon,
@@ -23,6 +24,11 @@ export const TABS = [
     id: "bookmarks",
     label: "Bookmarks",
     Icon: BookmarkIcon,
+  },
+  {
+    id: "sync",
+    label: "Sync",
+    Icon: CloudIcon,
   },
   {
     id: "user-information",

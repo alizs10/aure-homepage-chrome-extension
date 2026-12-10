@@ -95,6 +95,16 @@ export const HOST_PERMISSION_ITEMS: HostPermissionItem[] = [
         displayHost: "https://faviconapi.com/*",
         description: "Fetches domain favicons for bookmarks and top sites in Firefox.",
     },
+    {
+        id: "gdrive-sync",
+        service: "Google Drive Sync",
+        origins: [
+            "https://www.googleapis.com/*",
+            "https://accounts.google.com/*",
+        ],
+        displayHost: "https://www.googleapis.com/*",
+        description: "Connects directly to your personal Google Drive appDataFolder when Google Drive Sync is enabled.",
+    },
 ];
 
 /**

@@ -2,8 +2,9 @@ import { create } from "zustand";
 import browser from "webextension-polyfill";
 import { storage } from "../lib/storage";
 import type { Settings } from "../types";
-import { STORAGE_KEYS } from "@/constants/storage_keys";
+import { STORAGE_KEYS, SYNC_STORAGE_KEYS } from "@/constants/storage_keys";
 import { db } from "@/lib/db";
+import { isSyncApplying, triggerDebouncedSyncNotification } from "@/lib/sync/tracker";
 
 // 🌟 Cross-Tab Sync Setup
 const TAB_ID = typeof crypto !== 'undefined' && crypto.randomUUID
@@ -107,6 +108,17 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
     save: async (settings) => {
         await storage.set("settings", settings);
 
+        if (!isSyncApplying()) {
+            const now = Date.now();
+            const existingMeta = (await storage.get<Record<string, number>>(SYNC_STORAGE_KEYS.settingsMeta)) ?? {};
+            const nextMeta: Record<string, number> = { ...existingMeta };
+            for (const key of Object.keys(settings)) {
+                nextMeta[key] = now;
+            }
+            await storage.set(SYNC_STORAGE_KEYS.settingsMeta, nextMeta);
+            triggerDebouncedSyncNotification();
+        }
+
         set({ settings });
         broadcastSettings(settings);
     },
@@ -123,6 +135,17 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
 
         await storage.set("settings", next);
 
+        if (!isSyncApplying()) {
+            const now = Date.now();
+            const existingMeta = (await storage.get<Record<string, number>>(SYNC_STORAGE_KEYS.settingsMeta)) ?? {};
+            const nextMeta: Record<string, number> = { ...existingMeta };
+            for (const key of Object.keys(updates)) {
+                nextMeta[key] = now;
+            }
+            await storage.set(SYNC_STORAGE_KEYS.settingsMeta, nextMeta);
+            triggerDebouncedSyncNotification();
+        }
+
         set({
             settings: next,
         });
@@ -131,9 +154,10 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
 
     clear: async () => {
         // 1. Clear known settings keys
-        await Promise.all(
-            Object.values(STORAGE_KEYS).map((key) => storage.remove(key))
-        );
+        await Promise.all([
+            ...Object.values(STORAGE_KEYS).map((key) => storage.remove(key)),
+            storage.remove(SYNC_STORAGE_KEYS.settingsMeta),
+        ]);
 
         // 2. Clear IndexedDB
         await Promise.all(db.tables.map((table) => table.clear()));

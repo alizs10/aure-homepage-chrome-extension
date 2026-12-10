@@ -1,8 +1,9 @@
 import { BetterTypography } from "@/components/common/BetterTypography";
 import Button, { type ButtonVariant } from "@/components/ui/Button";
-import { exportUserData, importUserData } from "@/lib/backup";
+import { exportUserData, importUserData, mergeUserData } from "@/lib/backup";
+import { reloadAllStoresAfterSync } from "@/lib/sync/reload";
 import { useSettingsStore } from "@/stores";
-import { DownloadIcon, UploadIcon, Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { DownloadIcon, UploadIcon, Loader2, CheckCircle2, XCircle, GitMergeIcon } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -28,6 +29,7 @@ export default function DataBackup({
 } = {}) {
     const username = useSettingsStore(s => s.settings?.name)
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const importModeRef = useRef<'replace' | 'merge'>('replace');
     const [importStatus, setImportStatus] = useState<ImportStatus>('idle');
     const [errorMessage, setErrorMessage] = useState<string>("");
 
@@ -39,8 +41,9 @@ export default function DataBackup({
         }
     };
 
-    const handleImportClick = useCallback(() => {
+    const handleImportClick = useCallback((mode: 'replace' | 'merge' = 'replace') => {
         if (importStatus === 'idle') {
+            importModeRef.current = mode;
             fileInputRef.current?.click();
         }
     }, [importStatus]);
@@ -49,6 +52,7 @@ export default function DataBackup({
         const file = e.target.files?.[0];
         if (!file) return;
 
+        const mode = importModeRef.current;
         useSettingsStore.getState().setIsImporting(true);
         setImportStatus('loading');
         setErrorMessage("");
@@ -57,7 +61,12 @@ export default function DataBackup({
         const startTime = Date.now();
 
         try {
-            await importUserData(file);
+            if (mode === 'merge') {
+                await mergeUserData(file);
+                await reloadAllStoresAfterSync();
+            } else {
+                await importUserData(file);
+            }
 
             // ✅ Enforce minimum loading time for success
             const elapsed = Date.now() - startTime;
@@ -185,7 +194,7 @@ export default function DataBackup({
         <Button
             leftIcon={importStatus === 'loading' ? <Loader2 className="size-4 animate-spin" /> : <UploadIcon className="size-4" />}
             variant={importButtonVariant ?? (showExport ? "primary" : "primary-active")}
-            onClick={handleImportClick}
+            onClick={() => handleImportClick('replace')}
             size={importButtonSize}
             disabled={importStatus === 'loading'}
             className={importButtonClassName}
@@ -246,6 +255,18 @@ export default function DataBackup({
                 )}
 
                 {importButton}
+
+                {showExport && (
+                    <Button
+                        leftIcon={<GitMergeIcon className="size-4" />}
+                        variant="ghost"
+                        onClick={() => handleImportClick('merge')}
+                        size="sm"
+                        disabled={importStatus === 'loading'}
+                    >
+                        <BetterTypography variant="sm">Merge Backup</BetterTypography>
+                    </Button>
+                )}
             </div>
 
             {fileInput}

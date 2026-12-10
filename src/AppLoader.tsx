@@ -1,3 +1,4 @@
+import browser from "webextension-polyfill";
 import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useSettingsStore } from "./stores";
@@ -11,6 +12,9 @@ import { usePomodoro } from "./components/widgets/pomodoro/hooks/usePomodoro";
 import { runMigrations } from "./lib/migrations";
 import { useCounters } from "./components/widgets/counters/hooks/useCounters";
 import { useProgresses } from "./components/widgets/progresses/hooks/useProgresses";
+import { db } from "./lib/db";
+import { ensureSyncMetadataForExistingRows } from "./lib/sync/tracker";
+import { subscribeToSyncUpdates } from "./lib/sync/reload";
 
 type AppLoaderProps = {
     children: React.ReactNode;
@@ -49,6 +53,14 @@ export default function AppLoader({ children }: AppLoaderProps) {
         initPomodoro();
         initCounters();
         initProgresses();
+
+        const unsubscribeSync = subscribeToSyncUpdates();
+        void ensureSyncMetadataForExistingRows(db).catch(() => {});
+        void browser.runtime.sendMessage({ type: 'SYNC_STARTUP_CHECK' }).catch(() => {});
+
+        return () => {
+            unsubscribeSync();
+        };
     }, [load, initNotes, initMoods, initCalendar, initPetHouse, initFavorites, initFolders, initRoutines, initPomodoro, initCounters, initProgresses]);
 
     useEffect(() => {

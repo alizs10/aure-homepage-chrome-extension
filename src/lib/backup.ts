@@ -19,6 +19,22 @@ import type {
 import type { Wallpaper } from '@/types';
 import { CURRENT_SCHEMA_VERSION, runMigrations } from "./migrations";
 import { useSettingsStore } from "@/stores";
+import { rebuildSyncMetadataAfterRestore, runWithSyncSuppressed } from "@/lib/sync/tracker";
+import {
+    applyMergedStateToLocal,
+    buildLocalSyncState,
+    mergeSyncStates,
+} from "@/lib/sync/merge";
+import { sha256Hex } from "@/lib/sync/crypto";
+import {
+    STRUCTURED_SYNCED_TABLES,
+    type StructuredSyncedTableName,
+    type SyncRecordMeta,
+    type SyncStatePayload,
+    type SyncedEntityRecord,
+    type WallpaperBlobPayload,
+    type WallpaperSyncMeta,
+} from "@/lib/sync/types";
 
 // 🔒 IP data (LOCAL_STORAGE_KEYS.ipData) is stored strictly in browser localStorage
 // and is NEVER exported or imported during backup/restore.
@@ -79,6 +95,7 @@ export async function exportUserData(username?: string) {
     const pomodoroHistory = await db.pomodoroHistory.toArray();
     const pomodoroTasks = await db.pomodoroTasks.toArray();
     const pomodoroActiveState = await db.pomodoroActiveState.toArray();
+    const syncRecords = await db.syncRecords.toArray();
 
     const chromeStorage = await getAllChromeStorageData();
 
@@ -94,6 +111,7 @@ export async function exportUserData(username?: string) {
             pomodoroHistory, pomodoroTasks, pomodoroActiveState
         },
         chromeStorage,
+        syncRecords,
     };
 
     const jsonString = JSON.stringify(payload, null, 2);
@@ -115,9 +133,7 @@ export async function exportUserData(username?: string) {
     URL.revokeObjectURL(url);
 }
 
-export async function importUserData(file: File) {
-    const text = await file.text();
-
+function validateAndParseBackup(text: string) {
     let data: unknown;
     try {
         data = JSON.parse(text);
@@ -166,61 +182,170 @@ export async function importUserData(file: File) {
         }
     }
 
-    // ✅ 1. Clean slate: Wipe existing IndexedDB data first
-    await clearAllData();
+    return { backup, dbData, storageData };
+}
 
-    // ✅ 2. Write new data
-    await db.transaction('rw',
-        [
-            db.wallpapers, db.moods, db.pets, db.calendar,
-            db.notes, db.favorites, db.folders, db.routines, db.counters,
-            db.pomodoroHistory, db.pomodoroTasks, db.pomodoroActiveState,
-            db.progresses, db.progressLabels
-        ],
-        async () => {
-            if (Array.isArray(dbData.wallpapers) && dbData.wallpapers.length)
-                await db.wallpapers.bulkPut(dbData.wallpapers as Wallpaper[]);
-            if (Array.isArray(dbData.moods) && dbData.moods.length)
-                await db.moods.bulkPut(dbData.moods as MoodHistory[]);
-            if (Array.isArray(dbData.pets) && dbData.pets.length)
-                await db.pets.bulkPut(dbData.pets as Pet[]);
-            if (Array.isArray(dbData.calendar) && dbData.calendar.length)
-                await db.calendar.bulkPut(dbData.calendar as CalendarNote[]);
-            if (Array.isArray(dbData.notes) && dbData.notes.length)
-                await db.notes.bulkPut(dbData.notes as NoteAndChecklist[]);
-            if (Array.isArray(dbData.favorites) && dbData.favorites.length)
-                await db.favorites.bulkPut(dbData.favorites as Favorite[]);
-            if (Array.isArray(dbData.folders) && dbData.folders.length)
-                await db.folders.bulkPut(dbData.folders as Folder[]);
-            if (Array.isArray(dbData.routines) && dbData.routines.length)
-                await db.routines.bulkPut(dbData.routines as Routine[]);
-            if (Array.isArray(dbData.counters) && dbData.counters.length)
-                await db.counters.bulkPut(dbData.counters as Counter[]);
-            if (Array.isArray(dbData.pomodoroHistory) && dbData.pomodoroHistory.length)
-                await db.pomodoroHistory.bulkPut(dbData.pomodoroHistory as PomodoroHistoryEntry[]);
-            if (Array.isArray(dbData.pomodoroTasks) && dbData.pomodoroTasks.length)
-                await db.pomodoroTasks.bulkPut(dbData.pomodoroTasks as PomodoroTask[]);
-            if (Array.isArray(dbData.pomodoroActiveState) && dbData.pomodoroActiveState.length)
-                await db.pomodoroActiveState.bulkPut(dbData.pomodoroActiveState as PomodoroActiveState[]);
-            if (Array.isArray(dbData.progresses) && dbData.progresses.length)
-                await db.progresses.bulkPut(dbData.progresses as Progress[]);
-            if (Array.isArray(dbData.progressLabels) && dbData.progressLabels.length)
-                await db.progressLabels.bulkPut(dbData.progressLabels as ProgressLabel[]);
+export async function importUserData(file: File) {
+    const text = await file.text();
+    const { dbData, storageData } = validateAndParseBackup(text);
+
+    await runWithSyncSuppressed(async () => {
+        // ✅ 1. Clean slate: Wipe existing IndexedDB data first
+        await clearAllData();
+
+        // ✅ 2. Write new data
+        await db.transaction('rw',
+            [
+                db.wallpapers, db.moods, db.pets, db.calendar,
+                db.notes, db.favorites, db.folders, db.routines, db.counters,
+                db.pomodoroHistory, db.pomodoroTasks, db.pomodoroActiveState,
+                db.progresses, db.progressLabels
+            ],
+            async () => {
+                if (Array.isArray(dbData.wallpapers) && dbData.wallpapers.length)
+                    await db.wallpapers.bulkPut(dbData.wallpapers as Wallpaper[]);
+                if (Array.isArray(dbData.moods) && dbData.moods.length)
+                    await db.moods.bulkPut(dbData.moods as MoodHistory[]);
+                if (Array.isArray(dbData.pets) && dbData.pets.length)
+                    await db.pets.bulkPut(dbData.pets as Pet[]);
+                if (Array.isArray(dbData.calendar) && dbData.calendar.length)
+                    await db.calendar.bulkPut(dbData.calendar as CalendarNote[]);
+                if (Array.isArray(dbData.notes) && dbData.notes.length)
+                    await db.notes.bulkPut(dbData.notes as NoteAndChecklist[]);
+                if (Array.isArray(dbData.favorites) && dbData.favorites.length)
+                    await db.favorites.bulkPut(dbData.favorites as Favorite[]);
+                if (Array.isArray(dbData.folders) && dbData.folders.length)
+                    await db.folders.bulkPut(dbData.folders as Folder[]);
+                if (Array.isArray(dbData.routines) && dbData.routines.length)
+                    await db.routines.bulkPut(dbData.routines as Routine[]);
+                if (Array.isArray(dbData.counters) && dbData.counters.length)
+                    await db.counters.bulkPut(dbData.counters as Counter[]);
+                if (Array.isArray(dbData.pomodoroHistory) && dbData.pomodoroHistory.length)
+                    await db.pomodoroHistory.bulkPut(dbData.pomodoroHistory as PomodoroHistoryEntry[]);
+                if (Array.isArray(dbData.pomodoroTasks) && dbData.pomodoroTasks.length)
+                    await db.pomodoroTasks.bulkPut(dbData.pomodoroTasks as PomodoroTask[]);
+                if (Array.isArray(dbData.pomodoroActiveState) && dbData.pomodoroActiveState.length)
+                    await db.pomodoroActiveState.bulkPut(dbData.pomodoroActiveState as PomodoroActiveState[]);
+                if (Array.isArray(dbData.progresses) && dbData.progresses.length)
+                    await db.progresses.bulkPut(dbData.progresses as Progress[]);
+                if (Array.isArray(dbData.progressLabels) && dbData.progressLabels.length)
+                    await db.progressLabels.bulkPut(dbData.progressLabels as ProgressLabel[]);
+            }
+        );
+
+        // Remove obsolete storage keys that are not present in the backup (except settings, which is guaranteed present)
+        const keysToRemove = Object.values(STORAGE_KEYS).filter(key => key !== STORAGE_KEYS.settings && !(key in storageData));
+        if (keysToRemove.length > 0) {
+            await Promise.all(keysToRemove.map(key => storage.remove(key)));
         }
-    );
 
-    // Remove obsolete storage keys that are not present in the backup (except settings, which is guaranteed present)
-    const keysToRemove = Object.values(STORAGE_KEYS).filter(key => key !== STORAGE_KEYS.settings && !(key in storageData));
-    if (keysToRemove.length > 0) {
-        await Promise.all(keysToRemove.map(key => storage.remove(key)));
-    }
+        // Overwrite storage keys directly (prevents settings from ever flashing as null)
+        for (const [key, value] of Object.entries(storageData)) {
+            await storage.set(key, value);
+        }
+    });
 
-    // Overwrite storage keys directly (prevents settings from ever flashing as null)
-    for (const [key, value] of Object.entries(storageData)) {
-        await storage.set(key, value);
-    }
+    await rebuildSyncMetadataAfterRestore(db);
 
     // Reload settings store and execute any pending migrations for the imported data
     await useSettingsStore.getState().load();
     await runMigrations();
+}
+
+export async function mergeUserData(file: File): Promise<{ pulled: number }> {
+    const text = await file.text();
+    const { backup, dbData, storageData } = validateAndParseBackup(text);
+
+    const localState = await buildLocalSyncState();
+    const backupMeta = (backup.meta as { version?: number; exportDate?: string } | undefined) ?? {};
+    const exportTimestamp = backupMeta.exportDate ? Date.parse(backupMeta.exportDate) || Date.now() : Date.now();
+    const syncRecords = Array.isArray(backup.syncRecords) ? (backup.syncRecords as SyncRecordMeta[]) : [];
+    const syncMetaMap = new Map<string, SyncRecordMeta>();
+    for (const rec of syncRecords) {
+        syncMetaMap.set(`${rec.table}:${rec.localKey}`, rec);
+    }
+
+    const taskSyncIdMap = new Map<number, string>();
+    const rawTasks = (Array.isArray(dbData.pomodoroTasks) ? dbData.pomodoroTasks : []) as Array<Record<string, unknown>>;
+    for (const task of rawTasks) {
+        const key = String(task.id);
+        const meta = syncMetaMap.get(`pomodoroTasks:${key}`);
+        taskSyncIdMap.set(Number(task.id), meta?.syncId ?? `backup-pomodoroTasks-${key}`);
+    }
+
+    const remoteTables = {} as Record<StructuredSyncedTableName, SyncedEntityRecord[]>;
+    for (const tableName of STRUCTURED_SYNCED_TABLES) {
+        const rows = (Array.isArray(dbData[tableName]) ? dbData[tableName] : []) as Array<Record<string, unknown>>;
+        remoteTables[tableName] = rows.map((row) => {
+            const key = String(row.id);
+            const meta = syncMetaMap.get(`${tableName}:${key}`);
+            const updatedAt =
+                meta?.updatedAt ??
+                (typeof row.updatedAt === 'number'
+                    ? row.updatedAt
+                    : typeof row.completedAt === 'number'
+                        ? row.completedAt
+                        : typeof row.createdAt === 'number'
+                            ? row.createdAt
+                            : exportTimestamp);
+
+            const entry: SyncedEntityRecord = {
+                syncId: meta?.syncId ?? `backup-${tableName}-${key}`,
+                updatedAt,
+                deletedAt: null,
+                data: row,
+            };
+
+            if (tableName === 'pomodoroHistory' && typeof row.taskId === 'number') {
+                entry.taskSyncId = taskSyncIdMap.get(row.taskId);
+            }
+
+            return entry;
+        });
+    }
+
+    const rawWallpapers = (Array.isArray(dbData.wallpapers) ? dbData.wallpapers : []) as Wallpaper[];
+    const wallpaperBlobs = new Map<string, WallpaperBlobPayload>();
+    const remoteWallpapers: WallpaperSyncMeta[] = [];
+
+    for (const wp of rawWallpapers) {
+        const meta = syncMetaMap.get(`wallpapers:${wp.id}`);
+        remoteWallpapers.push({
+            syncId: wp.id,
+            name: wp.name,
+            description: wp.description,
+            variantNames: wp.variantNames,
+            lightHash: wp.variants.light ? await sha256Hex(wp.variants.light) : undefined,
+            darkHash: wp.variants.dark ? await sha256Hex(wp.variants.dark) : undefined,
+            updatedAt: meta?.updatedAt ?? exportTimestamp,
+            deletedAt: null,
+        });
+        wallpaperBlobs.set(wp.id, { id: wp.id, variants: wp.variants });
+    }
+
+    const remoteSettings = storageData.settings as Record<string, unknown>;
+    const remoteSettingsMeta: Record<string, number> = {};
+    for (const key of Object.keys(remoteSettings)) {
+        remoteSettingsMeta[key] = exportTimestamp;
+    }
+
+    const remotePayload: SyncStatePayload = {
+        formatVersion: 1,
+        schemaVersion: backupMeta.version ?? CURRENT_SCHEMA_VERSION,
+        exportedAt: exportTimestamp,
+        deviceId: 'json-backup-file',
+        settings: {
+            values: remoteSettings,
+            meta: remoteSettingsMeta,
+        },
+        tables: remoteTables,
+        wallpapers: remoteWallpapers,
+    };
+
+    const { mergedState, pulledCount } = mergeSyncStates(localState, remotePayload);
+    await applyMergedStateToLocal(mergedState, wallpaperBlobs);
+    await useSettingsStore.getState().load();
+    await runMigrations();
+
+    return { pulled: pulledCount };
 }

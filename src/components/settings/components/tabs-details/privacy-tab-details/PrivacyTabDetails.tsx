@@ -57,6 +57,13 @@ const EXTENSION_PERMISSIONS = [
     description:
       "Loads website icons for your bookmarks, folders, and top sites.",
   },
+  {
+    name: "identity",
+    title: "OAuth Identity",
+    Icon: DatabaseIcon,
+    description:
+      "Used strictly when you choose to connect Google Drive Sync via OAuth; never used otherwise.",
+  },
 ];
 
 export default function PrivacyTabDetails() {
