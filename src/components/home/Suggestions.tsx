@@ -2,11 +2,11 @@ import { getTopSites, type TopSite } from "@/lib/browser/top-sites";
 import browser from "webextension-polyfill";
 import { commands } from "@/lib/commands";
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
-import { BetterTypography } from "../common/BetterTypography";
-import Badge from "../ui/Badge";
-import Button from "../ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { Badge } from "@aure/ui/badge";
+import { Button } from "@aure/ui/button";
 import { SparklesIcon } from "lucide-react";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
 import {
   checkHostPermissions,
   requestHostPermissions,
@@ -681,27 +681,27 @@ export default function Suggestions({
   if (suggestions.length === 0) {
     return (
       <div className="absolute top-full left-0 right-0 px-4 md:px-8 lg:px-10 mt-4 z-50">
-        <div className="rounded-3xl liquid-glass bg-background/80! overflow-clip">
+        <div className="rounded-3xl glass bg-background/80! overflow-clip">
           <div className="p-4 app-blur bg-background/30 z-10">
-            <BetterTypography variant="md" weight="medium">
+            <Typography variant="md" weight="medium">
               {headerTitle}
-            </BetterTypography>
+            </Typography>
           </div>
           <div className="p-6 flex-center">
-            <BetterTypography variant="sm" className="text-muted-foreground">
+            <Typography variant="sm" className="text-muted-foreground">
               {emptyStateMessage}
-            </BetterTypography>
+            </Typography>
           </div>
           {!isCommandMode && !hasPermission && effectiveQuery.length > 0 && (
             <div className="p-3 flex items-center justify-between gap-x-3">
               <div className="flex items-center gap-x-2 min-w-0">
                 <SparklesIcon className="size-4 text-primary shrink-0" />
-                <BetterTypography
+                <Typography
                   variant="xs"
                   className="text-muted-foreground truncate"
                 >
                   Enable live {currentActiveEngine.name} search completions
-                </BetterTypography>
+                </Typography>
               </div>
               <Button
                 size="xs"
@@ -720,15 +720,15 @@ export default function Suggestions({
 
   return (
     <div className="absolute top-full left-0 right-0 px-4 md:px-8 lg:px-10 mt-4 z-50">
-      <div className="rounded-3xl liquid-glass bg-background/80! overflow-clip">
+      <div className="rounded-3xl glass bg-background/80! overflow-clip">
         <div
           ref={scrollContainerRef}
           className="flex flex-col max-h-[calc(50vh-3rem)] overflow-y-scroll rounded-3xl scrollbar-none"
         >
           <div className="p-4 app-blur bg-background/30 z-10">
-            <BetterTypography variant="md" weight="medium">
+            <Typography variant="md" weight="medium">
               {headerTitle}
-            </BetterTypography>
+            </Typography>
           </div>
 
           <ul className="flex flex-col overflow-clip">
@@ -750,19 +750,19 @@ export default function Suggestions({
                   className={`flex justify-between items-center py-2.5 px-5 transition-colors duration-200 ${selectedIndex === index ? "bg-muted" : "bg-transparent hover:bg-muted"}`}
                 >
                   <div className="flex flex-col gap-y-0.5 min-w-0 flex-1 pr-4">
-                    <BetterTypography
+                    <Typography
                       variant="sm"
                       weight="medium"
                       className="line-clamp-1"
                     >
                       {s.label}
-                    </BetterTypography>
-                    <BetterTypography
+                    </Typography>
+                    <Typography
                       variant="xs"
                       className="text-muted-foreground line-clamp-1"
                     >
                       {sliceText(s.description || s.url, 60)}
-                    </BetterTypography>
+                    </Typography>
                   </div>
                   <Badge
                     variant={BADGE_CONFIG[s.source].variant}
@@ -784,12 +784,12 @@ export default function Suggestions({
             <div className="p-3 flex items-center justify-between gap-x-3">
               <div className="flex items-center gap-x-2 min-w-0">
                 <SparklesIcon className="size-4 text-primary shrink-0" />
-                <BetterTypography
+                <Typography
                   variant="xs"
                   className="text-muted-foreground truncate"
                 >
                   Enable live {currentActiveEngine.name} search completions
-                </BetterTypography>
+                </Typography>
               </div>
               <Button
                 size="xs"

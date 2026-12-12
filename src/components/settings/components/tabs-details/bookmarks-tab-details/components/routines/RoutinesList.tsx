@@ -2,7 +2,7 @@ import { useRoutines } from '@/features/bookmarks';
 import EditRoutine from './EditRoutine';
 import ManageRoutine from './ManageRoutine';
 import { OrderableList } from '../../OrderableList';
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 
 export default function RoutinesList() {
     const { data, removeItem, sortUp, sortDown } = useRoutines();
@@ -16,12 +16,12 @@ export default function RoutinesList() {
             removeToastMessage="Routine deleted!"
             emptyMessage="Add your first routine to launch multiple sites with one click"
             renderLeft={(routine, index) => (
-                <BetterTypography variant="sm" weight="medium" className="line-clamp-1">
+                <Typography variant="sm" weight="medium" className="line-clamp-1">
                     {index + 1}. {routine.title}
                     <span className="text-muted-foreground font-normal ml-1">
                         {` (${routine.websites?.length || 0}/5 websites)`}
                     </span>
-                </BetterTypography>
+                </Typography>
             )}
             renderRight={(routine) => (
                 <>

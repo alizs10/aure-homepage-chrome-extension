@@ -1,6 +1,6 @@
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import Button from "../../../ui/Button";
+import { Button } from "@aure/ui/button";
 import NewPetModal from "../modals/NewPetModal";
 
 export default function NewPetPopup() {
@@ -11,9 +11,9 @@ export default function NewPetPopup() {
             <Button
                 onClick={() => setOpen(true)}
                 variant={open ? 'primary-active' : 'primary'}
-                size='icon-sm'
+                size='icon-xs'
             >
-                <PlusIcon className="size-4" />
+                <PlusIcon className="size-3.5" />
             </Button>
 
             {/* Conditional rendering ensures the form inside unmounts and resets on close */}

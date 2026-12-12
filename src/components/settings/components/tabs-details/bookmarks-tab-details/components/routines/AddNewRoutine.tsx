@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button';
+import { Button } from "@aure/ui/button";
 import { ZapIcon } from 'lucide-react';
 import { useState } from 'react';
 import RoutineModal from './modals/RoutineModal';

@@ -1,6 +1,7 @@
-import Button from '@/components/ui/Button';
+import { Button } from "@aure/ui/button";
+import { Tabs, TabsList, TabsTab } from "@aure/ui/tabs";
 import { Settings2Icon } from 'lucide-react';
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 
 interface PaginationDotsProps {
     totalPages: number;
@@ -15,55 +16,56 @@ export default function PaginationDots({
     onPageChange,
     onCustomize,
 }: PaginationDotsProps) {
-    // Responsive sizing based on number of dots
-    const getDotSizes = () => {
-        if (totalPages <= 3) {
-            return { buttonHeight: 'h-6', circleSize: 'size-4' };
-        } else if (totalPages <= 6) {
-            return { buttonHeight: 'h-5', circleSize: 'size-3' };
-        } else {
-            return { buttonHeight: 'h-4', circleSize: 'size-2' };
-        }
-    };
-
-    const { buttonHeight, circleSize } = getDotSizes();
+    // Responsive circle size based on number of pages
+    const circleSize = totalPages <= 3 ? 'size-6' : totalPages <= 6 ? 'size-5' : 'size-4';
 
     return (
-        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 flex-center flex-row-center gap-x-2 liquid-glass bg-background/40 dark:bg-background/50 rounded-t-3xl py-1 px-2">
-            {totalPages > 1 && (
-                <>
-                    <div className="flex-row-center gap-x-0.5">
-                        {Array.from({ length: totalPages }, (_, i) => (
-                            <Button
-                                key={i}
-                                size="icon-xs"
-                                variant={currentPage === i + 1 ? 'primary-active' : 'ghost'}
-                                onClick={() => onPageChange(i + 1)}
-                                className={buttonHeight}
-                            >
-                                <div className={`rounded-full transition-colors ${circleSize} ${currentPage === i + 1
-                                    ? 'bg-primary'
-                                    : 'bg-secondary dark:bg-border'
-                                    }`} />
-                            </Button>
-                        ))}
-                    </div>
-
-                    <div className="w-px h-4 bg-background dark:bg-border" />
-                </>
-            )}
-
-            <Button
-                size="sm"
-                variant="ghost"
-                onClick={onCustomize}
-                className="text-muted-foreground gap-x-2"
+        <Tabs<number>
+            value={currentPage}
+            onValueChange={onPageChange}
+            className="fixed bottom-3 left-1/2 -translate-x-1/2 w-fit"
+        >
+            <TabsList
+                className={totalPages <= 1 ? "gap-0" : undefined}
+                rightAction={
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={onCustomize}
+                        className="text-muted-foreground"
+                        leftIcon={<Settings2Icon className="size-4" />}
+                    >
+                        <Typography variant="xs" weight="medium">
+                            Organize
+                        </Typography>
+                    </Button>
+                }
             >
-                <Settings2Icon className="size-4" />
-                <BetterTypography variant="xs" weight="medium" className=''>
-                    Organize
-                </BetterTypography>
-            </Button>
-        </div>
+                {totalPages > 1
+                    ? Array.from({ length: totalPages }, (_, i) => {
+                        const page = i + 1;
+                        const isActive = currentPage === page;
+                        return (
+                            <TabsTab
+                                key={page}
+                                value={page}
+                                iconOnly
+                                aria-label={`Page ${page}`}
+                                title={`Page ${page}`}
+                            >
+                                <span
+                                    className={`rounded-full flex-center text-[10px] font-medium leading-none transition-colors ${circleSize} ${isActive
+                                        ? 'bg-primary text-primary-foreground'
+                                        : 'bg-secondary dark:bg-border text-muted-foreground'
+                                        }`}
+                                >
+                                    {page}
+                                </span>
+                            </TabsTab>
+                        );
+                    })
+                    : null}
+            </TabsList>
+        </Tabs>
     );
 }

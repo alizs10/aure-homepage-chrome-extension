@@ -1,10 +1,10 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import ModalHeader from '@/components/ui/modal/ModalHeader';
-import ModalWrapper from '@/components/ui/modal/ModalWrapper';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
 import { formatDisplayDate } from '@/helpers';
 import { type MouseEvent } from 'react';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 import { MOODS_OPTIONS } from '../constants/moods';
 import { useMoodTracker } from '../hooks/useMoodTracker';
 import { moodMessages, type MoodHistory, type MoodType } from '../types';
@@ -42,17 +42,18 @@ export default function MoodModal({ open, onClose, mood, date }: MoodModalProps)
         <ModalWrapper open={open} onClose={onClose}>
             <div
                 onClick={stopPropagation}
-                className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[80vh] overflow-y-scroll scrollbar-none"
+                className="rounded-3xl glass w-full max-h-[80vh] flex flex-col overflow-hidden"
             >
-                <ModalHeader
-                    title={isEdit ? "Edit Mood" : "Log Mood"}
-                    onClose={onClose}
-                />
+                <div className="flex-1 min-h-0 overflow-y-scroll scrollbar-none p-3 md:p-5 flex flex-col gap-4">
+                    <ModalHeader
+                        title={isEdit ? "Edit Mood" : "Log Mood"}
+                        onClose={onClose}
+                    />
 
                 <div className="flex-center flex-col gap-y-4 pb-5">
-                    <BetterTypography variant="md" weight="medium">
+                    <Typography variant="md" weight="medium">
                         How did you feel {displayDate}?
-                    </BetterTypography>
+                    </Typography>
 
                     <div className="flex-center gap-x-2">
                         {MOODS_OPTIONS.map(option => (
@@ -67,6 +68,7 @@ export default function MoodModal({ open, onClose, mood, date }: MoodModalProps)
                             </Button>
                         ))}
                     </div>
+                </div>
                 </div>
             </div>
         </ModalWrapper>

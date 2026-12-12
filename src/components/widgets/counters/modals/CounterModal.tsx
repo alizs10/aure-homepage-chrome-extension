@@ -1,14 +1,14 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import ModalHeader from '@/components/ui/modal/ModalHeader';
-import ModalWrapper from '@/components/ui/modal/ModalWrapper';
-import TextInput from '@/components/ui/TextInput';
-import Toggle from '@/components/ui/Toggle';
-import ColorPicker from '@/components/ui/ColorPicker';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
+import { TextInput } from "@aure/ui/text-input";
+import { Toggle } from "@aure/ui/toggle";
+import { ColorPicker } from "@aure/ui/color-picker";
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCounters } from '../hooks/useCounters';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 import type { Counter, CounterColor, CounterType } from '../types';
 import { accentOptions } from '@/types/settings';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
@@ -90,12 +90,14 @@ export default function CounterModal({ open, onClose, counter }: CounterModalPro
 
     return (
         <ModalWrapper open={open} onClose={onClose}>
-            <div className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[80vh] overflow-y-auto scrollbar-none">
+            <div className="relative z-0 rounded-3xl flex flex-col w-full max-h-[80vh] overflow-hidden">
+                <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
+                <div className="flex-1 min-h-0 p-3 md:p-5 flex flex-col gap-4 overflow-y-auto scrollbar-none">
                 <ModalHeader title={isEditing ? "Edit Counter" : "New Counter"} onClose={onClose} />
 
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-y-4">
                     <div className="flex flex-col gap-y-1.5">
-                        <BetterTypography variant="xs" weight="medium">Name</BetterTypography>
+                        <Typography variant="xs" weight="medium">Name</Typography>
                         <TextInput
                             {...register("name")}
                             placeholder="e.g., Days since last workout"
@@ -104,12 +106,12 @@ export default function CounterModal({ open, onClose, counter }: CounterModalPro
                     </div>
 
                     <div className="flex flex-col gap-y-1.5">
-                        <BetterTypography variant="xs" weight="medium">Type</BetterTypography>
+                        <Typography variant="xs" weight="medium">Type</Typography>
                         <Controller
                             name="type"
                             control={control}
                             render={({ field }) => (
-                                <div className="flex gap-x-1 p-1 liquid-glass rounded-3xl">
+                                <div className="flex gap-x-1 p-1 glass rounded-3xl">
                                     <Button
                                         type="button"
                                         size="sm"
@@ -146,7 +148,7 @@ export default function CounterModal({ open, onClose, counter }: CounterModalPro
                     {/* 🌟 Count Up: Needs explicit Start Date */}
                     {watchType === 'count_up' && (
                         <div className="flex flex-col gap-y-1.5">
-                            <BetterTypography variant="xs" weight="medium">Start Date</BetterTypography>
+                            <Typography variant="xs" weight="medium">Start Date</Typography>
                             <TextInput
                                 type="date"
                                 {...register("startDate")}
@@ -159,7 +161,7 @@ export default function CounterModal({ open, onClose, counter }: CounterModalPro
                     {watchType === 'count_down' && (
                         <>
                             <div className="flex flex-col gap-y-1.5">
-                                <BetterTypography variant="xs" weight="medium">Start Date (Optional)</BetterTypography>
+                                <Typography variant="xs" weight="medium">Start Date (Optional)</Typography>
                                 <TextInput
                                     type="date"
                                     {...register("startDate")}
@@ -168,7 +170,7 @@ export default function CounterModal({ open, onClose, counter }: CounterModalPro
                             </div>
 
                             <div className="flex flex-col gap-y-1.5">
-                                <BetterTypography variant="xs" weight="medium">End Date</BetterTypography>
+                                <Typography variant="xs" weight="medium">End Date</Typography>
                                 <TextInput
                                     type="date"
                                     {...register("endDate")}
@@ -179,9 +181,10 @@ export default function CounterModal({ open, onClose, counter }: CounterModalPro
                     )}
 
                     {watchType === 'count_down' && (
-                        <div className="flex flex-col gap-y-3 p-3 rounded-3xl liquid-glass">
+                        <div className="relative z-0 flex flex-col gap-y-3 p-3 rounded-3xl">
+                            <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
                             <div className="flex-center-between">
-                                <BetterTypography variant="sm">Recurring?</BetterTypography>
+                                <Typography variant="sm">Recurring?</Typography>
                                 <Controller
                                     name="isRecurring"
                                     control={control}
@@ -197,9 +200,9 @@ export default function CounterModal({ open, onClose, counter }: CounterModalPro
 
                             {watchIsRecurring && (
                                 <div className="flex flex-col gap-y-1">
-                                    <BetterTypography variant="xxs" weight="medium" className="text-muted-foreground">
+                                    <Typography variant="xxs" weight="medium" className="text-muted-foreground">
                                         Repeat every (days)
-                                    </BetterTypography>
+                                    </Typography>
                                     <TextInput
                                         type="text"
                                         inputMode="numeric"
@@ -217,7 +220,7 @@ export default function CounterModal({ open, onClose, counter }: CounterModalPro
                     )}
 
                     <div className="flex flex-col gap-y-1.5">
-                        <BetterTypography variant="xs" weight="medium">Color</BetterTypography>
+                        <Typography variant="xs" weight="medium">Color</Typography>
                         <Controller
                             name="color"
                             control={control}
@@ -240,6 +243,7 @@ export default function CounterModal({ open, onClose, counter }: CounterModalPro
                         </Button>
                     </div>
                 </form>
+                </div>
             </div>
         </ModalWrapper>
     );

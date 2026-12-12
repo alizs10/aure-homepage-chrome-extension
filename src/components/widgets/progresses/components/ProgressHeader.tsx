@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import Popup from '@/components/ui/Popup';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { Popup } from "@aure/ui/popup";
 import { EyeIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 
 interface ProgressHeaderProps {
@@ -31,9 +31,9 @@ export default function ProgressHeader({ title, onView, onEdit, onDelete }: Prog
 
     return (
         <div className="flex justify-between items-start gap-x-2">
-            <BetterTypography variant="sm" weight="semibold" className="truncate flex-1 min-w-0">
+            <Typography variant="sm" weight="semibold" className="truncate flex-1 min-w-0">
                 {title}
-            </BetterTypography>
+            </Typography>
 
             <Popup
                 open={isOpen}
@@ -60,7 +60,7 @@ export default function ProgressHeader({ title, onView, onEdit, onDelete }: Prog
                         leftIcon={<EyeIcon className="size-4" />}
                         onClick={handleView}
                     >
-                        <BetterTypography variant="xs" weight="medium">View</BetterTypography>
+                        <Typography variant="xs" weight="medium">View</Typography>
                     </Button>
                     <Button
                         variant="ghost-warning"
@@ -69,7 +69,7 @@ export default function ProgressHeader({ title, onView, onEdit, onDelete }: Prog
                         leftIcon={<PencilIcon className="size-4" />}
                         onClick={handleEdit}
                     >
-                        <BetterTypography variant="xs" weight="medium">Edit</BetterTypography>
+                        <Typography variant="xs" weight="medium">Edit</Typography>
                     </Button>
                     <Button
                         variant="ghost-destructive"
@@ -78,7 +78,7 @@ export default function ProgressHeader({ title, onView, onEdit, onDelete }: Prog
                         leftIcon={<Trash2Icon className="size-4" />}
                         onClick={handleDelete}
                     >
-                        <BetterTypography variant="xs" weight="medium">Delete</BetterTypography>
+                        <Typography variant="xs" weight="medium">Delete</Typography>
                     </Button>
                 </div>
             </Popup>

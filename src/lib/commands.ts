@@ -5,7 +5,7 @@ import type { MoodType } from '@/types/entities/mood';
 import { useNotesAndChecklistsStore } from '@/components/widgets/notes-and-checklists/store';
 import { usePomodoroStore } from '@/components/widgets/pomodoro/store';
 import { useSettingsStore } from '@/stores';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 
 export interface Command {
     id: string;

@@ -1,9 +1,9 @@
 import { ClockPlusIcon, PauseIcon, PlayIcon, RefreshCwIcon, RotateCcwIcon, Coffee, Target } from 'lucide-react'
 import { useState } from 'react'
 
-import { BetterTypography } from '@/components/common/BetterTypography'
-import Button from '@/components/ui/Button'
-import ProgressBar from '@/components/ui/ProgressBar'
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { ProgressBar } from "@aure/ui/progress-bar";
 import { usePomodoro } from '../../hooks/usePomodoro'
 import { usePomodoroConfirm } from '../../hooks/usePomodoroConfirm'
 import CycleIndicator from '../CycleIndicator'
@@ -46,18 +46,18 @@ export default function TimerView() {
     return (
         <>
             <div className="flex-1 flex flex-col items-center justify-center gap-0">
-                <BetterTypography className={`capitalize text-nowrap ${getSessionColor()}`} variant="14-16-20" weight="semibold" as="h3">
+                <Typography className={`capitalize text-nowrap ${getSessionColor()}`} variant="14-16-20" weight="semibold" as="h3">
                     {/* ✅ Dynamically shows "Focus Overtime", "Short Break Overtime", etc. */}
                     {isOvertime ? `${session.replace('-', ' ')} Overtime` : session.replace('-', ' ')}
-                </BetterTypography>
+                </Typography>
 
-                <BetterTypography
+                <Typography
                     variant="48-56-72-48-72"
                     weight="bold"
                     className={`tabular-nums tracking-tight leading-tight ${isOvertime ? 'text-warning animate-pulse' : ''}`}
                 >
                     {formattedTime}
-                </BetterTypography>
+                </Typography>
 
                 <Button
                     variant='ghost'
@@ -65,13 +65,13 @@ export default function TimerView() {
                     onClick={() => setShowTaskSelector(true)}
                 >
                     {currentTask ? (
-                        <BetterTypography variant="xxs" weight="medium" className="text-muted-foreground">
+                        <Typography variant="xxs" weight="medium" className="text-muted-foreground">
                             Task: {currentTask.name}
-                        </BetterTypography>
+                        </Typography>
                     ) : (
-                        <BetterTypography variant="xxs" weight="medium" className="text-muted-foreground">
+                        <Typography variant="xxs" weight="medium" className="text-muted-foreground">
                             Select Task
-                        </BetterTypography>
+                        </Typography>
                     )}
                 </Button>
 
@@ -100,9 +100,9 @@ export default function TimerView() {
                                 disabled={!currentTaskId}
                                 title={!currentTaskId ? "Select a task to start" : "Start session"}
                             >
-                                <BetterTypography variant='xs' weight='medium'>
+                                <Typography variant='xs' weight='medium'>
                                     {!currentTaskId ? "Select Task" : "Start"}
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                             {isInMiddleOfCycle && !isOvertime && (
                                 <Button
@@ -112,9 +112,9 @@ export default function TimerView() {
                                     className="text-xs text-muted-foreground"
                                     leftIcon={<RefreshCwIcon className="size-3.5" />}
                                 >
-                                    <BetterTypography variant='xs' weight='medium'>
+                                    <Typography variant='xs' weight='medium'>
                                         Reset Cycle
-                                    </BetterTypography>
+                                    </Typography>
                                 </Button>
                             )}
                         </>
@@ -124,9 +124,9 @@ export default function TimerView() {
                     {status === 'running' && (
                         <>
                             <Button onClick={pause} variant="warning" size="sm" className="flex-1" leftIcon={<PauseIcon className="size-4" />}>
-                                <BetterTypography variant='xs' weight='medium'>
+                                <Typography variant='xs' weight='medium'>
                                     Pause
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                             <Button
                                 onClick={() => requestConfirm('complete-early')}
@@ -134,9 +134,9 @@ export default function TimerView() {
                                 size="sm"
                                 leftIcon={session === 'focus' ? <Coffee className="size-4" /> : <Target className="size-4" />}
                             >
-                                <BetterTypography className='text-nowrap' variant='xs' weight='medium'>
+                                <Typography className='text-nowrap' variant='xs' weight='medium'>
                                     {session === 'focus' ? 'Take a break' : 'Back to work'}
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                             <Button className='h-full' onClick={() => requestConfirm('reset-session')} variant="ghost" size="icon-sm" title="Reset current session">
                                 <RotateCcwIcon className="size-4" />
@@ -148,9 +148,9 @@ export default function TimerView() {
                     {status === 'paused' && (
                         <>
                             <Button onClick={resume} variant="primary" size="sm" className="flex-1" leftIcon={<PlayIcon className="size-4" />}>
-                                <BetterTypography variant='xs' weight='medium'>
+                                <Typography variant='xs' weight='medium'>
                                     Resume
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                             <Button
                                 onClick={() => requestConfirm('complete-early')}
@@ -158,9 +158,9 @@ export default function TimerView() {
                                 size="sm"
                                 leftIcon={session === 'focus' ? <Coffee className="size-4" /> : <Target className="size-4" />}
                             >
-                                <BetterTypography className='text-nowrap' variant='xs' weight='medium'>
+                                <Typography className='text-nowrap' variant='xs' weight='medium'>
                                     {session === 'focus' ? 'Take a break' : 'Back to work'}
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                             <Button className='h-full' onClick={() => requestConfirm('reset-session')} variant="ghost" size="icon-sm" title="Reset current session">
                                 <RotateCcwIcon className="size-4" />
@@ -178,9 +178,9 @@ export default function TimerView() {
                                 className="flex-1"
                                 leftIcon={<ClockPlusIcon className="size-4" />}
                             >
-                                <BetterTypography variant='xs' weight='medium'>
+                                <Typography variant='xs' weight='medium'>
                                     Add time {formattedTime}
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                             <Button
                                 onClick={() => requestConfirm('skip-overtime')}
@@ -188,9 +188,9 @@ export default function TimerView() {
                                 size="sm"
                                 leftIcon={<Coffee className="size-4" />}
                             >
-                                <BetterTypography variant='xs' weight='medium'>
+                                <Typography variant='xs' weight='medium'>
                                     {session === 'focus' ? 'Break' : 'Focus'}
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                         </>
                     )}

@@ -1,9 +1,9 @@
 // src/components/home/customizer/LayoutCustomizer.tsx
 
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import ModalHeader from '@/components/ui/modal/ModalHeader';
-import ModalWrapper from '@/components/ui/modal/ModalWrapper';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
 import useWidth from '@/hooks/useWidth';
 import { useWidgetLayout } from '@/hooks/useWidgetLayout';
 import type {
@@ -291,7 +291,7 @@ export default function LayoutCustomizer({
                 onDragEnd={handleDragEnd}
             >
                 {/* 🌟 Full height on mobile (100dvh), 90vh on desktop. Removed rounded corners on mobile for a cleaner full-screen look. */}
-                <div className="rounded-3xl liquid-glass bg-transparent! dark:bg-background/10! p-4 sm:p-5 flex flex-col gap-y-4 sm:gap-y-6 h-[90vh] md:max-h-[90vh] lg:max-h-[80vh] overflow-hidden">
+                <div className="rounded-3xl glass p-4 sm:p-5 flex flex-col gap-y-4 sm:gap-y-6 h-[90vh] md:max-h-[90vh] lg:max-h-[80vh] overflow-hidden">
                     <ModalHeader
                         title="Organize Pages"
                         onClose={handleClose}
@@ -326,9 +326,9 @@ export default function LayoutCustomizer({
                                         <ChevronLeftIcon className="size-4" />
                                     </Button>
 
-                                    <BetterTypography variant="base" weight="semibold" className='text-nowrap truncate'>
+                                    <Typography variant="base" weight="semibold" className='text-nowrap truncate'>
                                         Page {editingPage} of {totalPages}
-                                    </BetterTypography>
+                                    </Typography>
 
                                     <Button
                                         size="icon-sm"
@@ -348,9 +348,9 @@ export default function LayoutCustomizer({
                                             onClick={handleClearPage}
                                         >
                                             <Trash2Icon className="size-4" />
-                                            <BetterTypography variant="xs" weight="medium" className='text-nowrap truncate'>
+                                            <Typography variant="xs" weight="medium" className='text-nowrap truncate'>
                                                 Clear Page
-                                            </BetterTypography>
+                                            </Typography>
                                         </Button>
                                     )}
 
@@ -361,9 +361,9 @@ export default function LayoutCustomizer({
                                             onClick={handleDeletePage}
                                         >
                                             <Trash2Icon className="size-4" />
-                                            <BetterTypography variant="xs" weight="medium" className='text-nowrap truncate'>
+                                            <Typography variant="xs" weight="medium" className='text-nowrap truncate'>
                                                 Delete Page
-                                            </BetterTypography>
+                                            </Typography>
                                         </Button>
                                     )}
 
@@ -374,9 +374,9 @@ export default function LayoutCustomizer({
                                         disabled={!canAddPage}
                                     >
                                         <PlusIcon className="size-4" />
-                                        <BetterTypography variant="xs" weight="medium" className='hidden sm:block text-nowrap truncate'>
+                                        <Typography variant="xs" weight="medium" className='hidden sm:block text-nowrap truncate'>
                                             Add Page
-                                        </BetterTypography>
+                                        </Typography>
                                     </Button>
                                 </div>
                             </div>
@@ -401,11 +401,11 @@ export default function LayoutCustomizer({
 
                     <div className="flex mt-4 ml-auto w-fit gap-x-2 shrink-0">
                         <Button variant="ghost" size="sm" onClick={handleCancel}>
-                            <BetterTypography variant="sm">Cancel</BetterTypography>
+                            <Typography variant="sm">Cancel</Typography>
                         </Button>
 
                         <Button variant="primary-active" size="sm" onClick={handleSave}>
-                            <BetterTypography variant="sm">Save Layout</BetterTypography>
+                            <Typography variant="sm">Save Layout</Typography>
                         </Button>
                     </div>
                 </div>
@@ -413,7 +413,7 @@ export default function LayoutCustomizer({
                 <DragOverlay dropAnimation={null}>
                     {activeWidget ? (
                         <div
-                            className="p-3 rounded-2xl liquid-glass flex flex-col justify-center gap-y-1 cursor-grabbing pointer-events-none"
+                            className="p-3 rounded-2xl glass flex flex-col justify-center gap-y-1 cursor-grabbing pointer-events-none"
                             style={{
                                 width: cellSize ? `${cellSize.width}px` : '17rem',
                                 height: cellSize
@@ -421,9 +421,9 @@ export default function LayoutCustomizer({
                                     : '12rem',
                             }}
                         >
-                            <BetterTypography variant="sm" weight="medium">
+                            <Typography variant="sm" weight="medium">
                                 {WIDGET_LABELS[activeWidget.id]}
-                            </BetterTypography>
+                            </Typography>
                         </div>
                     ) : null}
                 </DragOverlay>

@@ -1,6 +1,6 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import ProgressBar from '@/components/ui/ProgressBar';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { ProgressBar } from "@aure/ui/progress-bar";
 import { usePomodoro } from '@/components/widgets/pomodoro/hooks/usePomodoro';
 import { usePomodoroConfirm } from '@/components/widgets/pomodoro/hooks/usePomodoroConfirm';
 import type { PomodoroConfirmAction } from '@/components/widgets/pomodoro/types';
@@ -71,36 +71,39 @@ export default function PomodoroHeaderPopup({ onGoToPomodoro, onClose, onRequest
     };
 
     return (
-        <div className="w-[min(300px,calc(100vw-2rem))] flex flex-col rounded-3xl liquid-glass overflow-hidden">
+        <div className="relative z-0 w-[min(300px,calc(100vw-2rem))] flex flex-col rounded-3xl overflow-hidden">
+            <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
             {/* Header Section */}
-            <div className="px-4 py-3 border-b border-border/40">
+            <div className="px-4 py-3">
                 <div className="flex items-center justify-between">
-                    <BetterTypography
+                    <Typography
                         variant="sm"
                         weight="semibold"
                         className={`capitalize ${getSessionColor()}`}
                     >
                         {getSessionLabel()}
-                    </BetterTypography>
-                    <BetterTypography
+                    </Typography>
+                    <Typography
                         variant="lg"
                         weight="bold"
                         className={`tabular-nums ${getSessionColor()} ${isOvertime ? 'animate-pulse' : ''}`}
                     >
                         {formattedTime}
-                    </BetterTypography>
+                    </Typography>
                 </div>
 
                 {currentTaskName && (
-                    <BetterTypography variant="xs" className="text-muted-foreground mt-1 truncate">
+                    <Typography variant="xs" className="text-muted-foreground mt-1 truncate">
                         {currentTaskName}
-                    </BetterTypography>
+                    </Typography>
                 )}
 
                 <div className="mt-2">
                     <ProgressBar value={progress} fillClassName={getProgressFillClass()} />
                 </div>
             </div>
+
+            <div className="border-t border-border/40 mx-3" />
 
             {/* Actions Section */}
             <div className="p-3 flex flex-col gap-2">
@@ -113,7 +116,7 @@ export default function PomodoroHeaderPopup({ onGoToPomodoro, onClose, onRequest
                             className="flex-1"
                             leftIcon={<PauseIcon className="size-4" />}
                         >
-                            <BetterTypography variant="xs" weight="medium">Pause</BetterTypography>
+                            <Typography variant="xs" weight="medium">Pause</Typography>
                         </Button>
                         <Button
                             onClick={() => handleAction('reset-session')}
@@ -121,7 +124,7 @@ export default function PomodoroHeaderPopup({ onGoToPomodoro, onClose, onRequest
                             size="sm"
                             leftIcon={<RotateCcwIcon className="size-4" />}
                         >
-                            <BetterTypography variant="xs" weight="medium">Reset</BetterTypography>
+                            <Typography variant="xs" weight="medium">Reset</Typography>
                         </Button>
                     </div>
                 )}
@@ -135,7 +138,7 @@ export default function PomodoroHeaderPopup({ onGoToPomodoro, onClose, onRequest
                             className="flex-1"
                             leftIcon={<PlayIcon className="size-4" />}
                         >
-                            <BetterTypography variant="xs" weight="medium">Resume</BetterTypography>
+                            <Typography variant="xs" weight="medium">Resume</Typography>
                         </Button>
                         <Button
                             onClick={() => handleAction('reset-session')}
@@ -143,7 +146,7 @@ export default function PomodoroHeaderPopup({ onGoToPomodoro, onClose, onRequest
                             size="sm"
                             leftIcon={<RotateCcwIcon className="size-4" />}
                         >
-                            <BetterTypography variant="xs" weight="medium">Reset</BetterTypography>
+                            <Typography variant="xs" weight="medium">Reset</Typography>
                         </Button>
                     </div>
                 )}
@@ -156,9 +159,9 @@ export default function PomodoroHeaderPopup({ onGoToPomodoro, onClose, onRequest
                         className="w-full"
                         leftIcon={session === 'focus' ? <Coffee className="size-4" /> : <Target className="size-4" />}
                     >
-                        <BetterTypography variant="xs" weight="medium">
+                        <Typography variant="xs" weight="medium">
                             {session === 'focus' ? 'Take a break' : 'Back to work'}
-                        </BetterTypography>
+                        </Typography>
                     </Button>
                 )}
 
@@ -171,9 +174,9 @@ export default function PomodoroHeaderPopup({ onGoToPomodoro, onClose, onRequest
                             className="flex-1"
                             leftIcon={<ClockPlusIcon className="size-4" />}
                         >
-                            <BetterTypography variant="xs" weight="medium">
+                            <Typography variant="xs" weight="medium">
                                 Add {formattedTime}
-                            </BetterTypography>
+                            </Typography>
                         </Button>
                         <Button
                             onClick={() => handleAction('skip-overtime')}
@@ -181,27 +184,31 @@ export default function PomodoroHeaderPopup({ onGoToPomodoro, onClose, onRequest
                             size="sm"
                             leftIcon={session === 'focus' ? <Coffee className="size-4" /> : <Target className="size-4" />}
                         >
-                            <BetterTypography variant="xs" weight="medium">
+                            <Typography variant="xs" weight="medium">
                                 {session === 'focus' ? 'Break' : 'Focus'}
-                            </BetterTypography>
+                            </Typography>
                         </Button>
                     </div>
                 )}
+            </div>
 
-                {/* Navigation */}
-                <div className="border-t border-border/30 pt-2 mt-1">
-                    <Button
-                        onClick={onGoToPomodoro}
-                        variant="ghost"
-                        size="sm"
-                        className="w-full justify-between"
-                    >
-                        <BetterTypography variant="xs" weight="medium">
-                            Go to Pomodoro
-                        </BetterTypography>
+            <div className="border-t border-border/40 mx-3" />
+
+            {/* Navigation */}
+            <div className="px-3 py-2">
+                <Button
+                    onClick={onGoToPomodoro}
+                    variant="ghost"
+                    size="sm"
+                    className="w-full"
+                    rightIcon={
                         <ArrowRightIcon className="size-4 text-muted-foreground" />
-                    </Button>
-                </div>
+                    }
+                >
+                    <Typography variant="xs" weight="medium">
+                        Go to Pomodoro
+                    </Typography>
+                </Button>
             </div>
 
             {!onRequestConfirm && internalConfirm.confirmDialog}

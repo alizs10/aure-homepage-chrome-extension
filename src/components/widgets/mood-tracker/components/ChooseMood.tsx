@@ -1,6 +1,6 @@
-import { BetterTypography } from '@/components/common/BetterTypography'
-import Button from '@/components/ui/Button'
-import { toast } from '@/stores/useToastStore'
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { toast } from "@aure/ui/toast"
 import { MOODS_OPTIONS } from '../constants/moods'
 import { useMoodTracker } from '../hooks/useMoodTracker'
 import { moodMessages, type MoodType } from '../types'
@@ -19,9 +19,9 @@ export default function ChooseMood() {
 
     return (
         <div className="flex-center flex-col gap-y-4 flex-1 min-h-0">
-            <BetterTypography variant="md" weight="medium">
+            <Typography variant="md" weight="medium">
                 How do you feel today?
-            </BetterTypography>
+            </Typography>
 
             <div className="flex-center gap-x-2">
                 {MOODS_OPTIONS.map(mood => (

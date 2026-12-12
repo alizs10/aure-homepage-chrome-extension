@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import Favicon from '@/components/common/Favicon';
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
+import { Badge } from "@aure/ui/badge";
+import { Button } from "@aure/ui/button";
+import { Tabs, TabsList, TabsTab } from "@aure/ui/tabs";
+import { Typography } from "@aure/ui/typography";
 import { useFavorites, useFolders, useRoutines } from '@/features/bookmarks';
 import { getTopSites, type TopSite } from '@/lib/browser/top-sites';
 
@@ -86,7 +88,7 @@ export default function ExistingWebsitesPicker({
             folders.forEach((folder) => {
                 if (excludeFolderId && folder.id === excludeFolderId) return;
                 folder.websites?.forEach((site) => {
-                    addCandidate(site.url, site.title, 'folder', `Folder: ${folder.title}`);
+                    addCandidate(site.url, site.title, 'folder', 'Folder');
                 });
             });
         }
@@ -95,7 +97,7 @@ export default function ExistingWebsitesPicker({
             routines.forEach((routine) => {
                 if (excludeRoutineId && routine.id === excludeRoutineId) return;
                 routine.websites?.forEach((site) => {
-                    addCandidate(site.url, site.title, 'routine', `Routine: ${routine.title}`);
+                    addCandidate(site.url, site.title, 'routine', 'Routine');
                 });
             });
         }
@@ -162,27 +164,26 @@ export default function ExistingWebsitesPicker({
     }
 
     return (
-        <div className="flex flex-col gap-2 pt-1">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-                <BetterTypography variant="xs" className="text-muted-foreground font-medium">
+        <div className="flex flex-col gap-2.5 pt-1">
+            <div className="flex flex-col gap-2">
+                <Typography variant="xs" className="text-muted-foreground font-medium">
                     Pick from existing websites
-                </BetterTypography>
+                </Typography>
 
                 {availableFilterTabs.length > 2 && (
-                    <div className="flex items-center gap-1 flex-wrap">
-                        {availableFilterTabs.map((tab) => (
-                            <Button
-                                key={tab.id}
-                                type="button"
-                                size="xs"
-                                variant={activeFilter === tab.id ? 'primary-active' : 'ghost'}
-                                onClick={() => setActiveFilter(tab.id)}
-                                className="h-5 px-2 text-[10px] rounded-full font-normal"
-                            >
-                                {tab.label}
-                            </Button>
-                        ))}
-                    </div>
+                    <Tabs<SourceFilter>
+                        value={activeFilter}
+                        onValueChange={setActiveFilter}
+                        size="sm"
+                    >
+                        <TabsList className="w-full sm:w-fit overflow-x-auto scrollbar-none">
+                            {availableFilterTabs.map((tab) => (
+                                <TabsTab key={tab.id} value={tab.id}>
+                                    {tab.label}
+                                </TabsTab>
+                            ))}
+                        </TabsList>
+                    </Tabs>
                 )}
             </div>
 
@@ -193,20 +194,22 @@ export default function ExistingWebsitesPicker({
                         type="button"
                         variant="primary"
                         onClick={() => onSelect({ title: item.title, url: item.url })}
-                        className="h-auto w-full p-2 rounded-2xl flex items-center justify-start gap-2 group text-left border border-border/30 hover:border-primary/40 shadow-none font-normal"
-                        leftIcon={
-                            <div className="size-5 shrink-0 flex-center">
-                                <Favicon url={item.url} className="size-4 rounded-sm" />
-                            </div>
-                        }
+                        className="h-auto w-full p-2.5 rounded-2xl border border-border/30 hover:border-primary/40 shadow-none font-normal"
                     >
-                        <div className="flex flex-col min-w-0 flex-1 overflow-hidden">
-                            <span className="text-xs font-medium truncate group-hover:text-primary transition-colors">
-                                {item.title}
-                            </span>
-                            <span className="text-[10px] text-muted-foreground truncate">
+                        <div className="w-full flex items-center justify-between gap-2 min-w-0 text-left">
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                                <Favicon url={item.url} className="size-4 rounded-sm shrink-0" />
+                                <span className="text-xs font-medium truncate group-hover:text-primary transition-colors">
+                                    {item.title}
+                                </span>
+                            </div>
+                            <Badge
+                                variant="secondary"
+                                size="xs"
+                                className="shrink-0"
+                            >
                                 {item.sourceLabel}
-                            </span>
+                            </Badge>
                         </div>
                     </Button>
                 ))}

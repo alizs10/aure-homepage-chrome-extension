@@ -1,4 +1,4 @@
-import Badge from '@/components/ui/Badge';
+import { Badge } from "@aure/ui/badge";
 import { format, isBefore, parseISO } from 'date-fns';
 import type { Priority, Progress } from '../types';
 

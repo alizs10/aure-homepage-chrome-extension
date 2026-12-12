@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import Background from '../components/common/Background'
-import Toaster from '@/components/ui/Toaster'
+import { Toaster } from '@aure/ui/toaster'
 
 export default function Layout() {
     return (

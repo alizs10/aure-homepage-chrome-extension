@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button'
+import { Button } from "@aure/ui/button";
 import { PenIcon } from 'lucide-react'
 import type { Website } from '../../types'
 
@@ -17,8 +17,9 @@ export default function EditWebsite({ website, onEdit }: EditWebsiteProps) {
             }}
             size='icon-sm'
             variant='warning'
-            className='hidden transition-colors duration-200 group-hover:inline-flex'
+            className='opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-200'
             title="Edit website"
+            aria-label={`Edit ${website.title}`}
         >
             <PenIcon className='size-4' />
         </Button>

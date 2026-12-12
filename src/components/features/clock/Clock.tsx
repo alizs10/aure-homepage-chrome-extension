@@ -1,4 +1,4 @@
-import { BetterTypography } from '@/components/common/BetterTypography'
+import { Typography } from "@aure/ui/typography";
 import { formatDisplayDate } from '@/helpers'
 import { useEffect, useState } from 'react'
 
@@ -16,12 +16,12 @@ export default function Clock() {
 
     return (
         <div className="h-full flex-center">
-            <BetterTypography variant='12' className='hidden sm:block text-nowrap' weight='medium' as="h3">
+            <Typography variant='12' className='hidden sm:block text-nowrap' weight='medium' as="h3">
                 {formatDisplayDate(now, "MMM d, HH:mm:ss")}
-            </BetterTypography>
-            <BetterTypography variant='12' className='sm:hidden text-nowrap' weight='medium' as="h3">
+            </Typography>
+            <Typography variant='12' className='sm:hidden text-nowrap' weight='medium' as="h3">
                 {formatDisplayDate(now, "HH:mm")}
-            </BetterTypography>
+            </Typography>
         </div>
     )
 }

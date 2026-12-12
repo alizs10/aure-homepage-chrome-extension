@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button'
+import { Button } from "@aure/ui/button";
 import { FolderPenIcon } from 'lucide-react'
 import { useState } from 'react'
 import type { Folder } from '../../types'
@@ -17,8 +17,9 @@ export default function ManageFolder({ folder }: ManageFolderProps) {
                 onClick={() => setOpen(true)}
                 size='icon-sm'
                 variant='primary'
-                className='hidden transition-colors duration-200 group-hover:inline-flex'
+                className='opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-200'
                 title="Manage websites in this folder"
+                aria-label={`Manage websites in ${folder.title}`}
             >
                 <FolderPenIcon className='size-4' />
             </Button>

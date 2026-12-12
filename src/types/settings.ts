@@ -19,19 +19,17 @@ export type Wallpaper = {
   };
 };
 
-//blur
-export const blurOptions = [
-  { key: "none", label: "Off", value: "0px" },
-  { key: "xs", label: "Very Low", value: "2px" },
-  { key: "sm", label: "Low", value: "4px" },
-  { key: "md", label: "Medium", value: "8px" },
-  { key: "lg", label: "High", value: "12px" },
-  { key: "xl", label: "Very High", value: "16px" },
-  { key: "2xl", label: "Ultra", value: "24px" },
-  { key: "3xl", label: "Maximum", value: "32px" },
-] as const;
-
-export type BlurSize = (typeof blurOptions)[number]["key"];
+export {
+  blurOptions,
+  accentOptions,
+  saturationOptions,
+  styleOptions,
+  type BlurSize,
+  type Accent,
+  type SaturationLevel,
+  type UIStyle,
+} from "@aure/ui/tokens";
+import type { BlurSize, Accent, SaturationLevel, UIStyle } from "@aure/ui/tokens";
 
 //wallpaper blur
 export const wallpaperBlurOptions = [
@@ -84,63 +82,7 @@ export type WidgetPreferences = {
   };
 };
 
-//accent
-export const accentOptions = [
-  {
-    id: "default",
-    label: "Lavender",
-    light: "hsl(249.2 75.8% 58.6%)",
-    dark: "hsl(243.6 85.5% 66.7%)",
-    foreground: { light: "hsl(0 0% 100%)", dark: "hsl(0 0% 100%)" },
-  },
-  {
-    id: "cherry",
-    label: "Cherry",
-    light: "hsl(0 84% 60%)",
-    dark: "hsl(0 72% 65%)",
-    foreground: { light: "hsl(0 0% 100%)", dark: "hsl(0 0% 100%)" },
-  },
-  {
-    id: "tangerine",
-    label: "Tangerine",
-    light: "hsl(24 95% 53%)",
-    dark: "hsl(24 90% 60%)",
-    foreground: { light: "hsl(0 0% 100%)", dark: "hsl(24 95% 15%)" },
-  },
-  {
-    id: "lime",
-    label: "Lime",
-    light: "hsl(85 85% 35%)",
-    dark: "hsl(84 81% 44%)",
-    foreground: { light: "hsl(0 0% 100%)", dark: "hsl(85 85% 10%)" },
-  },
-  {
-    id: "ocean",
-    label: "Ocean",
-    light: "hsl(217 91% 60%)",
-    dark: "hsl(217 91% 68%)",
-    foreground: { light: "hsl(0 0% 100%)", dark: "hsl(217 91% 15%)" },
-  },
-  {
-    id: "orchid",
-    label: "Orchid",
-    light: "hsl(315 83% 57%)",
-    dark: "hsl(315 83% 65%)",
-    foreground: { light: "hsl(0 0% 100%)", dark: "hsl(315 83% 15%)" },
-  },
-  {
-    id: "golden",
-    label: "Golden",
-    light: "hsl(39 81% 40%)",
-    dark: "hsl(45 100% 68%)",
-    foreground: {
-      light: "hsl(0 0% 100%)",
-      dark: "hsl(42 100% 10%)",
-    },
-  },
-] as const;
 
-export type Accent = (typeof accentOptions)[number]["id"];
 
 //search engine
 export type SearchEngineId =
@@ -188,6 +130,11 @@ export interface Settings {
   wallpaper_blur?: WallpaperBlur;
   wallpaper_brightness?: WallpaperBrightness;
   blur: BlurSize;
+  saturation?: SaturationLevel;
+  ui_style?: UIStyle;
+  glass_bg_color?: string;
+  glass_bg_opacity?: number;
+  solid_bg_color?: string;
   widgetPreferences?: Partial<WidgetPreferences>;
   accent: Accent;
   show_top_sites: boolean;

@@ -1,10 +1,8 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import ModalHeader from "@/components/ui/modal/ModalHeader";
-import ModalWrapper from "@/components/ui/modal/ModalWrapper";
-import ProgressBar from "@/components/ui/ProgressBar";
-import CircularProgressBar, {
-  type CircularProgressSegment,
-} from "@/components/ui/CircularProgressBar";
+import { Typography } from "@aure/ui/typography";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
+import { ProgressBar } from "@aure/ui/progress-bar";
+import { CircularProgressBar, type CircularProgressSegment } from "@aure/ui/circular-progress-bar";
 import { format } from "date-fns";
 import type { DayLog } from "../../../types";
 import { isColor } from "@/features/wallpapers";
@@ -13,8 +11,8 @@ import { useTheme } from "@/hooks/useTheme";
 import { useSettingsStore } from "@/stores";
 import { accentOptions } from "@/types";
 import { useMemo, useRef, useState } from "react";
-import { toast } from "@/stores/useToastStore";
-import Button from "@/components/ui/Button";
+import { toast } from "@aure/ui/toast";
+import { Button } from "@aure/ui/button";
 import { ScanSquareIcon } from "lucide-react";
 import { cn } from "@/lib/util";
 import { captureElementToPng } from "@/lib/dom-screenshot";
@@ -159,34 +157,61 @@ export default function DayDetailModal({
         ref={modalRef}
         data-accent={settings?.accent || "default"}
         className={cn(
-          "w-full max-w-4/5 sm:max-w-md max-h-[80vh] flex flex-col relative overflow-y-scroll scrollbar-none bg-background",
-          isDark ? "dark" : "",
-          isCapturing ? "" : "rounded-3xl",
+          "w-full max-w-4/5 sm:max-w-md flex flex-col relative scrollbar-none glass",
+          isCapturing ? "" : "max-h-[80vh] rounded-3xl",
         )}
       >
-        {/* Solid base to prevent transparent edge bleed */}
-        <div className="absolute z-0 inset-0 bg-background" />
-
-        {/* Blurred wallpaper background */}
-        <div
-          style={
-            isColor(background)
-              ? { backgroundColor: background }
-              : { backgroundImage: `url(${background})` }
-          }
-          className={cn(
-            "absolute z-0 inset-0 bg-cover bg-center",
-            isColor(background) ? "" : "blur-sm",
-          )}
-        />
-
-        {/* Dark overlay with inset vignette to absorb Gaussian blur edge-feathering */}
-        <div className="absolute z-0 inset-0 bg-background/50" />
-
         {/* 2. Clipping Layer: Handles overflow and hides the blurred edges */}
-        <div className="relative flex-1 overflow-hidden flex flex-col">
+        <div
+          className={cn(
+            "relative flex-1 flex flex-col min-h-0 overflow-hidden",
+            isCapturing ? "" : "rounded-3xl",
+          )}
+        >
+          {isColor(background) ? (
+            <>
+              <div
+                className="absolute z-0 inset-0"
+                style={{ backgroundColor: background }}
+              />
+              <div
+                className={cn(
+                  "absolute z-0 inset-0 glass",
+                  isCapturing ? "" : "rounded-3xl",
+                )}
+              />
+            </>
+          ) : (
+            <>
+              {/* Solid base to prevent transparent edge bleed */}
+              <div className="absolute z-0 inset-0 bg-background" />
+
+              {/* Blurred wallpaper background */}
+              <div
+                style={{ backgroundImage: `url(${background})` }}
+                className="absolute z-0 inset-0 bg-cover bg-center blur-sm scale-105"
+              />
+
+              {/* Theme-aware overlay so content remains readable */}
+              <div className="absolute z-0 inset-0 bg-background/50" />
+
+              {/* Glass surface styles (tint, blur/saturation, rim) */}
+              <div
+                className={cn(
+                  "absolute z-0 inset-0 glass",
+                  isCapturing ? "" : "rounded-3xl",
+                )}
+              />
+            </>
+          )}
+
           {/* 3. Scrollable Content Layer */}
-          <div className="relative z-10 flex-1 overflow-y-auto scrollbar-none flex flex-col p-5 gap-5">
+          <div
+            className={cn(
+              "relative z-10 flex-1 flex flex-col p-5 gap-5",
+              isCapturing ? "" : "overflow-y-auto scrollbar-none",
+            )}
+          >
             <ModalHeader
               title="Daily Summary"
               onClose={onClose}
@@ -194,7 +219,7 @@ export default function DayDetailModal({
             />
 
             <div className="w-full flex flex-col items-center gap-3 py-1">
-              <div className="relative flex items-center justify-center rounded-full size-56 liquid-glass bg-background/70">
+              <div className="relative flex items-center justify-center rounded-full size-56 glass">
                 <CircularProgressBar
                   size={200}
                   strokeWidth={10}
@@ -202,22 +227,22 @@ export default function DayDetailModal({
                   segments={segments}
                   showTrack={false}
                 >
-                  <BetterTypography
+                  <Typography
                     as="div"
                     variant="2xl"
                     weight="bold"
                     className="text-primary tabular-nums leading-tight m-0 text-center"
                   >
                     {formatDuration(totalFocusTime)}
-                  </BetterTypography>
+                  </Typography>
 
-                  <BetterTypography
+                  <Typography
                     as="div"
                     variant="xs"
                     className="text-muted-foreground m-0 text-center"
                   >
                     Total focus time
-                  </BetterTypography>
+                  </Typography>
                 </CircularProgressBar>
               </div>
 
@@ -228,7 +253,7 @@ export default function DayDetailModal({
                     className="size-2 rounded-full shrink-0"
                     style={{ backgroundColor: focusColor }}
                   />
-                  <BetterTypography
+                  <Typography
                     variant="xs"
                     className="text-muted-foreground"
                   >
@@ -236,14 +261,14 @@ export default function DayDetailModal({
                     <span className="font-semibold text-foreground tabular-nums">
                       {formatDuration(focusTime)}
                     </span>
-                  </BetterTypography>
+                  </Typography>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span
                     className="size-2 rounded-full shrink-0"
                     style={{ backgroundColor: shortBreakColor }}
                   />
-                  <BetterTypography
+                  <Typography
                     variant="xs"
                     className="text-muted-foreground"
                   >
@@ -251,14 +276,14 @@ export default function DayDetailModal({
                     <span className="font-semibold text-foreground tabular-nums">
                       {formatDuration(shortBreakTime)}
                     </span>
-                  </BetterTypography>
+                  </Typography>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span
                     className="size-2 rounded-full shrink-0"
                     style={{ backgroundColor: longBreakColor }}
                   />
-                  <BetterTypography
+                  <Typography
                     variant="xs"
                     className="text-muted-foreground"
                   >
@@ -266,23 +291,23 @@ export default function DayDetailModal({
                     <span className="font-semibold text-foreground tabular-nums">
                       {formatDuration(longBreakTime)}
                     </span>
-                  </BetterTypography>
+                  </Typography>
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col gap-2">
               <div className="flex-center-between">
-                <BetterTypography
+                <Typography
                   variant="xs"
                   weight="semibold"
                   className="text-muted-foreground"
                 >
                   Tasks
-                </BetterTypography>
-                <BetterTypography variant="xxs" weight="medium">
+                </Typography>
+                <Typography variant="xxs" weight="medium">
                   {fullDate}
-                </BetterTypography>
+                </Typography>
               </div>
 
               {taskBreakdown.length > 0 ? (
@@ -295,21 +320,21 @@ export default function DayDetailModal({
                     return (
                       <div key={task.name} className="flex flex-col gap-2">
                         <div className="flex items-center justify-between">
-                          <BetterTypography
+                          <Typography
                             variant="xs"
                             weight="medium"
                             className="truncate pr-2"
                           >
                             {task.name}
-                          </BetterTypography>
+                          </Typography>
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <BetterTypography
+                            <Typography
                               variant="sm"
                               weight="semibold"
                               className="text-primary tabular-nums"
                             >
                               {formatDuration(task.duration)}
-                            </BetterTypography>
+                            </Typography>
                           </div>
                         </div>
                         <ProgressBar
@@ -322,12 +347,12 @@ export default function DayDetailModal({
                 </div>
               ) : (
                 <div className="flex-center py-6">
-                  <BetterTypography
+                  <Typography
                     variant="sm"
                     className="text-muted-foreground"
                   >
                     No focus sessions recorded.
-                  </BetterTypography>
+                  </Typography>
                 </div>
               )}
             </div>

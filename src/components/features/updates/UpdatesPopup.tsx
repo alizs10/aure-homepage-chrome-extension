@@ -1,9 +1,9 @@
-import { BetterTypography } from '@/components/common/BetterTypography'
+import { Typography } from "@aure/ui/typography";
 import { changelog, type ChangelogEntry } from '@/lib/changelog'
 import { ChevronRightIcon, XIcon } from 'lucide-react'
 import { formatDisplayDate } from '@/helpers/date'
-import Button from '@/components/ui/Button'
-import Badge from '@/components/ui/Badge'
+import { Button } from "@aure/ui/button";
+import { Badge } from "@aure/ui/badge";
 
 interface UpdatesPopupProps {
     onSelectEntry: (entry: ChangelogEntry) => void
@@ -12,11 +12,11 @@ interface UpdatesPopupProps {
 
 export default function UpdatesPopupContent({ onSelectEntry, onOpenChange }: UpdatesPopupProps) {
     return (
-        <div className="w-[min(360px,calc(100vw-2rem))] max-h-[70vh] flex flex-col rounded-3xl liquid-glass overflow-hidden">
+        <div className="w-[min(360px,calc(100vw-2rem))] max-h-[70vh] flex flex-col rounded-3xl glass overflow-hidden">
             <div className="flex-center-between px-5 py-3 border-b border-border/40">
-                <BetterTypography variant="md" weight="semibold">
+                <Typography variant="md" weight="semibold">
                     Updates
-                </BetterTypography>
+                </Typography>
                 <Button onClick={() => onOpenChange(false)} variant='ghost-destructive' size='icon-sm'>
                     <XIcon className='size-4' />
                 </Button>
@@ -25,9 +25,9 @@ export default function UpdatesPopupContent({ onSelectEntry, onOpenChange }: Upd
             <div className="flex-1 overflow-y-auto scrollbar-hide p-2">
                 {changelog.length === 0 ? (
                     <div className="py-10 text-center px-3">
-                        <BetterTypography variant="sm" className="text-muted-foreground">
+                        <Typography variant="sm" className="text-muted-foreground">
                             No updates yet.
-                        </BetterTypography>
+                        </Typography>
                     </div>
                 ) : (
                     <ul className="flex flex-col gap-0.5">
@@ -59,9 +59,9 @@ export default function UpdatesPopupContent({ onSelectEntry, onOpenChange }: Upd
                                             )}
                                         </div>
 
-                                        <BetterTypography variant="sm" weight="semibold" className="line-clamp-1">
+                                        <Typography variant="sm" weight="semibold" className="line-clamp-1">
                                             {entry.title}
-                                        </BetterTypography>
+                                        </Typography>
                                     </div>
 
                                     <ChevronRightIcon className="size-4 text-muted-foreground shrink-0 opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />

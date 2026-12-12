@@ -1,5 +1,5 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
 import { WizardStepper } from "./WizardStepper";
 
@@ -22,9 +22,9 @@ export function WizardNavigation({
         size="md"
         leftIcon={<ArrowLeftIcon className="size-4" />}
       >
-        <BetterTypography variant="sm" weight="medium">
+        <Typography variant="sm" weight="medium">
           Back
-        </BetterTypography>
+        </Typography>
       </Button>
 
       <WizardStepper currentStep={currentStep} />
@@ -41,9 +41,9 @@ export function WizardNavigation({
           )
         }
       >
-        <BetterTypography variant="sm" weight="medium">
+        <Typography variant="sm" weight="medium">
           {isLastStep ? "Finish & Launch" : "Continue"}
-        </BetterTypography>
+        </Typography>
       </Button>
     </div>
   );

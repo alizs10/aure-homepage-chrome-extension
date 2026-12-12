@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { RefreshCwIcon } from "lucide-react";
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
 import UpdateAvailableModal from "./modals/UpdateAvailableModal";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
 import { useUpdateChecker } from "@/hooks/useUpdateChecker";
 
 export default function CheckForUpdate() {
@@ -35,9 +35,9 @@ export default function CheckForUpdate() {
                 leftIcon={<RefreshCwIcon className="size-4" />}
                 disabled={loading}
             >
-                <BetterTypography variant="xs">
-                    {loading ? "checking..." : "Check for update"}
-                </BetterTypography>
+                <Typography variant="xs">
+                    {loading ? "Checking..." : "Check for Update"}
+                </Typography>
             </Button>
 
             {open && updateInfo && (

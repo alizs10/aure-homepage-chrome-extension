@@ -1,9 +1,9 @@
 import { ChartNoAxesColumnIcon } from "lucide-react";
-import { motion } from "framer-motion";
 import { useNotesAndChecklists } from "../hooks/useNotesAndChecklists";
-import Popup from "@/components/ui/Popup";
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
+import { Popup } from "@aure/ui/popup";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { ProgressBar } from "@aure/ui/progress-bar";
 
 export default function NotesStatsPopup() {
     const { notesCount, itemsCount, checkedItemsCount } = useNotesAndChecklists();
@@ -17,77 +17,63 @@ export default function NotesStatsPopup() {
                 <Button
                     {...props}
                     variant={state.open ? "primary-active" : "ghost"}
-                    size="icon-sm"
+                    size="icon-xs"
                 >
-                    <ChartNoAxesColumnIcon className="size-4" />
+                    <ChartNoAxesColumnIcon className="size-3.5" />
                 </Button>
             )}
             className="py-3 px-4 min-w-40"
         >
             <div className="flex flex-col gap-y-3">
-                <BetterTypography
+                <Typography
                     variant="sm"
                     weight="medium"
-                    className="border-b border-border pb-1"
+                    className="border-b border-border/40 pb-1"
                 >
                     Stats
-                </BetterTypography>
+                </Typography>
 
                 <ul className="flex flex-col gap-y-1">
                     <li>
-                        <BetterTypography variant="xs">
+                        <Typography variant="xs">
                             Notes: <span className="font-semibold">{notesCount}</span>
-                        </BetterTypography>
+                        </Typography>
                     </li>
 
                     <li>
-                        <BetterTypography variant="xs">
+                        <Typography variant="xs">
                             Tasks: <span className="font-semibold">{itemsCount}</span>
-                        </BetterTypography>
+                        </Typography>
                     </li>
 
                     <li>
-                        <BetterTypography variant="xs">
+                        <Typography variant="xs">
                             Checked: <span className="font-semibold">{checkedItemsCount}</span>
-                        </BetterTypography>
+                        </Typography>
                     </li>
 
                     <li>
-                        <BetterTypography variant="xs">
+                        <Typography variant="xs">
                             Remaining: <span className="font-semibold">{remaining}</span>
-                        </BetterTypography>
+                        </Typography>
                     </li>
                 </ul>
 
                 {itemsCount > 0 && (
-                    <div className="pt-2 mt-1 ">
-                        <div className="flex justify-between items-center mb-1.5">
-                            <BetterTypography
-                                variant="xs"
-                                weight="medium"
-                            >
-                                Completion
-                            </BetterTypography>
+                    <div className="pt-2 mt-1 border-t border-border/40">
+                        <Typography
+                            variant="xs"
+                            weight="medium"
+                            className="mb-1.5"
+                        >
+                            Completion
+                        </Typography>
 
-                            <BetterTypography
-                                variant="xs"
-                                className="text-primary font-bold"
-                            >
-                                {Math.round(progress)}%
-                            </BetterTypography>
-                        </div>
-
-                        <div className="w-full h-2 bg-secondary rounded-full overflow-hidden">
-                            <motion.div
-                                className="h-full bg-primary rounded-full"
-                                initial={{ width: 0 }}
-                                animate={{ width: `${progress}%` }}
-                                transition={{
-                                    duration: 0.6,
-                                    ease: "easeOut",
-                                }}
-                            />
-                        </div>
+                        <ProgressBar
+                            value={progress}
+                            size="sm"
+                            showThumb
+                        />
                     </div>
                 )}
             </div>

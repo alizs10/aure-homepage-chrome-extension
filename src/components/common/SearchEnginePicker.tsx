@@ -1,6 +1,7 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 import { SearchEngineIcon } from "@/components/icons";
-import Button from "@/components/ui/Button";
+import { Badge } from "@aure/ui/badge";
+import { Button } from "@aure/ui/button";
 import {
   DEFAULT_SEARCH_ENGINE,
   SEARCH_ENGINES,
@@ -11,7 +12,7 @@ import {
   requestHostPermissions,
   subscribePermissionsChange,
 } from "@/lib/browser";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
 import type { SearchEngineId } from "@/types";
 import { CheckIcon, ExternalLinkIcon } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -84,16 +85,35 @@ export function SearchEnginePicker({
     <div className={`grid ${gridClassName}`}>
       {SEARCH_ENGINES.map((engine) => {
         const isSelected = engine.id === selectedId;
+        const needsPermission =
+          Boolean(engine.suggestOrigins && engine.suggestOrigins.length > 0) &&
+          enginePerms[engine.id] === false;
 
         return (
           <div
             key={engine.id}
+            role="button"
+            tabIndex={0}
+            aria-pressed={isSelected}
+            aria-label={`Select ${engine.name}`}
             onClick={() => handleSelectEngine(engine.id)}
-            className="group relative p-4 rounded-3xl liquid-glass border transition-all duration-200 cursor-pointer flex flex-col gap-y-3"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelectEngine(engine.id);
+              }
+            }}
+            className={`${
+              isSelected
+                ? "outline-primary"
+                : "outline-transparent hover:outline-primary/50 focus-visible:outline-primary"
+            } outline-2 p-1 rounded-[28px] cursor-pointer transition-all`}
           >
+          <div className="group relative z-0 p-4 rounded-3xl flex flex-col gap-y-3 h-full">
+            <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
             <div className="flex items-start justify-between gap-x-3">
               <div className="flex items-center gap-x-3 min-w-0">
-                <div className="size-10 md:size-14 rounded-full liquid-glass-sm flex-center p-2 md:p-3 shrink-0 overflow-hidden">
+                <div className="size-10 md:size-14 rounded-full glass-sm flex-center p-2 md:p-3 shrink-0 overflow-hidden">
                   <SearchEngineIcon
                     engineId={engine.id}
                     className="size-full object-contain"
@@ -101,13 +121,20 @@ export function SearchEnginePicker({
                 </div>
 
                 <div className="flex flex-col min-w-0">
-                  <BetterTypography
-                    variant="sm"
-                    weight="semibold"
-                    className="truncate"
-                  >
-                    {engine.name}
-                  </BetterTypography>
+                  <div className="flex items-center gap-x-1.5 flex-wrap">
+                    <Typography
+                      variant="sm"
+                      weight="semibold"
+                      className="truncate"
+                    >
+                      {engine.name}
+                    </Typography>
+                    {needsPermission && (
+                      <Badge variant="secondary" size="xs">
+                        Permission needed
+                      </Badge>
+                    )}
+                  </div>
                   <a
                     href={engine.url}
                     target="_blank"
@@ -135,19 +162,20 @@ export function SearchEnginePicker({
                     }
                   }}
                 >
-                  <BetterTypography variant="xxs">
+                  <Typography variant="xxs">
                     {isSelected ? "Selected" : "Select"}
-                  </BetterTypography>
+                  </Typography>
                 </Button>
               </div>
             </div>
 
-            <BetterTypography
+            <Typography
               variant="xs"
               className="text-muted-foreground line-clamp-2"
             >
               {engine.description}
-            </BetterTypography>
+            </Typography>
+          </div>
           </div>
         );
       })}

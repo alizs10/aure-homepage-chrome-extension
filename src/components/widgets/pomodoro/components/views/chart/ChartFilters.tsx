@@ -1,5 +1,5 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
+import { Typography } from "@aure/ui/typography";
+import { Tabs, TabsList, TabsTab } from "@aure/ui/tabs";
 
 const timeFilters = [
     { id: 7, label: '7D' },
@@ -15,24 +15,25 @@ interface ChartFiltersProps {
 export default function ChartFilters({ selectedDays, onSelectDays }: ChartFiltersProps) {
     return (
         <div className="flex-center-between">
-            <BetterTypography variant="xs" weight="semibold" className="text-muted-foreground">
+            <Typography variant="xs" weight="semibold" className="text-muted-foreground">
                 Chart Filter
-            </BetterTypography>
-            <div className="flex gap-0.5">
-                {timeFilters.map(filter => (
-                    <Button
-                        key={filter.id}
-                        size="sm"
-                        className='h-6 py-0'
-                        variant={selectedDays === filter.id ? "primary-active" : "primary"}
-                        onClick={() => onSelectDays(filter.id)}
-                    >
-                        <BetterTypography variant="12" className='leading-tight'>
-                            {filter.label}
-                        </BetterTypography>
-                    </Button>
-                ))}
-            </div>
+            </Typography>
+            <Tabs<number>
+                value={selectedDays}
+                onValueChange={onSelectDays}
+                size="sm"
+                className="w-fit"
+            >
+                <TabsList>
+                    {timeFilters.map(filter => (
+                        <TabsTab key={filter.id} value={filter.id}>
+                            <Typography variant="12" className='leading-tight'>
+                                {filter.label}
+                            </Typography>
+                        </TabsTab>
+                    ))}
+                </TabsList>
+            </Tabs>
         </div>
     );
 }

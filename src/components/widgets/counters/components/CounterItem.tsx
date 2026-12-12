@@ -1,4 +1,4 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 import CounterCircle from './CounterCircle';
 import type { Counter } from '../types';
 
@@ -10,7 +10,7 @@ interface CounterItemProps {
 export default function CounterItem({ counter, onClick }: CounterItemProps) {
     return (
         <div
-            className="flex-row-center gap-x-1.5 px-1.5 py-2 h-fit rounded-3xl liquid-glass hover:bg-secondary/50 transition-colors cursor-pointer"
+            className="flex-row-center gap-x-1.5 px-1.5 py-2 h-fit rounded-3xl glass hover:bg-secondary/50 transition-colors cursor-pointer"
             onClick={onClick}
             role="button"
             tabIndex={0}
@@ -18,9 +18,9 @@ export default function CounterItem({ counter, onClick }: CounterItemProps) {
         >
             <CounterCircle counter={counter} size={56} />
 
-            <BetterTypography variant="xs" className="line-clamp-3 leading-4 flex-1 min-w-0 text-start">
+            <Typography variant="xs" className="line-clamp-3 leading-4 flex-1 min-w-0 text-start">
                 {counter.name}
-            </BetterTypography>
+            </Typography>
         </div>
     );
 }

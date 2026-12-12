@@ -25,7 +25,7 @@ import {
     getMoodBgColor,
     getMoodTextColor
 } from "../constants/moods";
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 import { useTheme } from "@/hooks/useTheme";
 import type { MoodHistory, MoodType } from "../types";
 
@@ -242,9 +242,9 @@ export default function MoodsChart() {
                                             )}
                                         >
                                             {scoreIcon}
-                                            <BetterTypography className="text-nowrap" variant="xs">
+                                            <Typography className="text-nowrap" variant="xs">
                                                 {point.label}{!isDaily && `, score: ${point.score}/5`}
-                                            </BetterTypography>
+                                            </Typography>
                                         </Tooltip.Popup>
                                     </Tooltip.Positioner>
                                 </Tooltip.Portal>

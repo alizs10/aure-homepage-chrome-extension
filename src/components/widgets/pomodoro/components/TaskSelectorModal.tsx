@@ -1,12 +1,12 @@
 import { PencilIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from '@/stores/useToastStore'
+import { toast } from "@aure/ui/toast"
 
-import { BetterTypography } from '@/components/common/BetterTypography'
-import Button from '@/components/ui/Button'
-import ModalHeader from '@/components/ui/modal/ModalHeader'
-import ModalWrapper from '@/components/ui/modal/ModalWrapper'
-import TextInput from '@/components/ui/TextInput'
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
+import { TextInput } from "@aure/ui/text-input";
 import { usePomodoro } from '../hooks/usePomodoro'
 import { type PomodoroTask } from '../types'
 
@@ -83,19 +83,20 @@ export default function TaskSelectorModal({ open, onClose }: TaskSelectorModalPr
 
     return (
         <ModalWrapper open={open} onClose={handleClose}>
-            <div className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[80vh] overflow-y-scroll scrollbar-none">
+            <div className="rounded-3xl glass flex flex-col w-full max-h-[80vh] overflow-hidden">
+                <div className="flex-1 min-h-0 p-3 md:p-5 flex flex-col gap-4 overflow-y-scroll scrollbar-none">
                 <ModalHeader title="Select Task" onClose={handleClose} />
 
                 {/* Existing Tasks */}
                 <div className="flex flex-col gap-2">
-                    <BetterTypography variant="xs" weight="medium" className="text-muted-foreground">
+                    <Typography variant="xs" weight="medium" className="text-muted-foreground">
                         Your Tasks
-                    </BetterTypography>
+                    </Typography>
 
                     {tasks.length === 0 && (
-                        <BetterTypography variant="sm" className="text-muted-foreground text-center py-2">
+                        <Typography variant="sm" className="text-muted-foreground text-center py-2">
                             No tasks created yet.
-                        </BetterTypography>
+                        </Typography>
                     )}
                     {tasks.map((task) => (
                         <div key={task.id} className="flex-row-center gap-x-1 h-9">
@@ -105,9 +106,9 @@ export default function TaskSelectorModal({ open, onClose }: TaskSelectorModalPr
                                 variant={currentTaskId === task.id ? "primary-active" : "primary"}
                                 className="flex-1 justify-start"
                             >
-                                <BetterTypography variant="sm" weight="medium">
+                                <Typography variant="sm" weight="medium">
                                     {task.name}
-                                </BetterTypography>
+                                </Typography>
                             </Button>
 
                             <Button
@@ -144,22 +145,22 @@ export default function TaskSelectorModal({ open, onClose }: TaskSelectorModalPr
                             leftIcon={<PlusIcon className="size-4" />}
                             className="w-full"
                         >
-                            <BetterTypography variant='xs' weight='medium'>
+                            <Typography variant='xs' weight='medium'>
                                 Create New Task
-                            </BetterTypography>
+                            </Typography>
                         </Button>
                     ) : (
                         <div className="flex flex-col gap-3">
                             {/* 🌟 Form Label */}
-                            <BetterTypography variant="xs" weight="semibold" className="text-muted-foreground">
+                            <Typography variant="xs" weight="semibold" className="text-muted-foreground">
                                 {formMode === 'create' ? 'Create New Task' : 'Edit Task'}
-                            </BetterTypography>
+                            </Typography>
 
                             {/* 🌟 Name Input with Label */}
                             <div className="flex flex-col gap-1.5">
-                                <BetterTypography variant="xs" weight="medium" className="text-foreground">
+                                <Typography variant="xs" weight="medium" className="text-foreground">
                                     Name
-                                </BetterTypography>
+                                </Typography>
                                 <TextInput
                                     value={formName}
                                     onChange={(e) => setFormName(e.target.value)}
@@ -178,9 +179,9 @@ export default function TaskSelectorModal({ open, onClose }: TaskSelectorModalPr
 
                             <div className="flex gap-2 mt-1">
                                 <Button variant="ghost" size="sm" onClick={resetForm} title="Cancel">
-                                    <BetterTypography variant='xs' weight='medium'>
+                                    <Typography variant='xs' weight='medium'>
                                         Cancel
-                                    </BetterTypography>
+                                    </Typography>
                                 </Button>
                                 <Button
                                     variant="primary-active"
@@ -189,13 +190,14 @@ export default function TaskSelectorModal({ open, onClose }: TaskSelectorModalPr
                                     onClick={handleSaveTask}
                                     disabled={!formName.trim()}
                                 >
-                                    <BetterTypography variant='xs' weight='medium'>
+                                    <Typography variant='xs' weight='medium'>
                                         {formMode === 'create' ? 'Create & Select' : 'Save Changes'}
-                                    </BetterTypography>
+                                    </Typography>
                                 </Button>
                             </div>
                         </div>
                     )}
+                </div>
                 </div>
             </div>
         </ModalWrapper>

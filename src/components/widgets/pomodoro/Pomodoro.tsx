@@ -9,7 +9,8 @@ export default function Pomodoro() {
 
   return (
     // Widget fills its parent container — parent controls grid span
-    <div className="relative h-full w-full rounded-3xl liquid-glass flex flex-col gap-y-4 p-5">
+    <div className="relative z-0 h-full w-full rounded-3xl flex flex-col gap-y-4 p-5">
+      <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
       <Header />
 
       {currentView === "timer" && <TimerView />}

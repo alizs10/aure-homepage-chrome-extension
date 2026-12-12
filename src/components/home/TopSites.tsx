@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { getTopSites, type TopSite } from "@/lib/browser/top-sites";
 import Favicon from "@/components/common/Favicon";
-import { ItemTooltip } from "@/components/common/ItemTooltip";
-import Button from "@/components/ui/Button";
-import Skeleton from "../ui/Skeleton";
+import { ItemTooltip } from "@aure/ui/item-tooltip";
+import { Button } from "@aure/ui/button";
+import { Skeleton } from "@aure/ui/skeleton";
 import { isFirefox } from "@/lib/browser";
 import { useSettingsStore } from "@/stores";
 

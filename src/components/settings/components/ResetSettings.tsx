@@ -1,15 +1,15 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import ConfirmDialog from '@/components/ui/Dialog';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { ConfirmDialog } from "@aure/ui/dialog";
 import { SYNC_STORAGE_KEYS } from '@/constants/storage_keys';
 import { getSyncStatus, type SyncStatus } from '@/lib/sync';
 import { useSettingsStore } from '@/stores';
 import { RotateCcwIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import browser from 'webextension-polyfill';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 
-export default function ResetSettings() {
+export default function ResetSettings({ compact = false }: { compact?: boolean } = {}) {
     const { clear } = useSettingsStore();
     const [dialogOpen, setDialogOpen] = useState(false);
     const [isSyncing, setIsSyncing] = useState(false);
@@ -73,18 +73,19 @@ export default function ResetSettings() {
             <Button
                 onClick={() => setDialogOpen(true)}
                 disabled={isSyncing}
-                className="w-full"
+                className={compact ? "justify-center!" : "w-full justify-start!"}
                 variant="destructive"
-                size="md"
+                size={compact ? "sm" : "md"}
+                leftIcon={<RotateCcwIcon className={compact ? "size-4 min-w-4" : "size-5 min-w-5"} />}
                 title={isSyncing ? "Wait for sync to finish before resetting" : undefined}
+                aria-label="Reset Settings"
             >
-                <RotateCcwIcon className="size-5" />
-                <BetterTypography
-                    className="w-full text-start"
-                    variant="sm"
+                <Typography
+                    className="text-start truncate"
+                    variant={compact ? "xs" : "sm"}
                 >
-                    Reset Settings
-                </BetterTypography>
+                    {compact ? "Reset" : "Reset Settings"}
+                </Typography>
             </Button>
 
             {/* 🎉 Clean, flat, and highly readable props! */}

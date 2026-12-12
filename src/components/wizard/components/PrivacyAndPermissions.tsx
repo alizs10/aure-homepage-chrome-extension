@@ -1,6 +1,6 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 import { HostPermissionsSection } from "@/components/settings/components/tabs-details/privacy-tab-details/HostPermissionsSection";
-import Toggle from "@/components/ui/Toggle";
+import { Toggle } from "@aure/ui/toggle";
 
 export function PrivacyAndPermissions({
   enableIpChecker,
@@ -13,31 +13,32 @@ export function PrivacyAndPermissions({
     <div className="flex flex-col gap-y-7 w-full p-5 sm:p-7">
       {/* 1. Privacy Guarantee */}
       <div className="flex flex-col gap-y-2.5">
-        <BetterTypography
+        <Typography
           variant="xs"
           weight="semibold"
           as="h3"
           className="text-muted-foreground uppercase tracking-wider px-1"
         >
           Privacy Guarantee
-        </BetterTypography>
+        </Typography>
 
-        <div className="p-3.5 md:p-4 rounded-3xl liquid-glass flex flex-col gap-y-1">
-          <BetterTypography
+        <div className="relative z-0 p-3.5 md:p-4 rounded-3xl flex flex-col gap-y-1">
+          <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
+          <Typography
             variant="sm"
             weight="semibold"
             className="text-success"
           >
             Privacy-First & Completely Local
-          </BetterTypography>
-          <BetterTypography
+          </Typography>
+          <Typography
             variant="xs"
             className="text-muted-foreground leading-relaxed"
           >
             Aure Homepage does not collect analytics, logs, or telemetry. All
             your bookmarks, notes, widgets, and preferences stay strictly inside
             your local browser.
-          </BetterTypography>
+          </Typography>
         </div>
       </div>
 
@@ -46,20 +47,21 @@ export function PrivacyAndPermissions({
 
       {/* 3. Optional Public IP Checker */}
       <div className="flex flex-col gap-y-2.5">
-        <BetterTypography
+        <Typography
           variant="xs"
           weight="semibold"
           as="h3"
           className="text-muted-foreground uppercase tracking-wider px-1"
         >
           Network & IP Indicator
-        </BetterTypography>
+        </Typography>
 
-        <div className="p-3.5 md:p-4 rounded-3xl liquid-glass flex flex-col gap-y-1">
+        <div className="relative z-0 p-3.5 md:p-4 rounded-3xl flex flex-col gap-y-1">
+          <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
           <div className="flex-center-between gap-x-4">
-            <BetterTypography variant="sm" weight="semibold">
+            <Typography variant="sm" weight="semibold">
               Public IP Address Indicator
-            </BetterTypography>
+            </Typography>
 
             <Toggle
               checked={enableIpChecker ?? false}
@@ -68,10 +70,10 @@ export function PrivacyAndPermissions({
             />
           </div>
 
-          <BetterTypography variant="xs" className="text-muted-foreground">
+          <Typography variant="xs" className="text-muted-foreground">
             Displays your public IP address and country flag alongside the
             network status in the top bar. You can turn this on or off anytime.
-          </BetterTypography>
+          </Typography>
         </div>
       </div>
     </div>

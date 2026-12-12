@@ -1,8 +1,8 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
-import Popup from "@/components/ui/Popup";
-import Toggle from "@/components/ui/Toggle";
-import { SettingsIcon, TrashIcon } from "lucide-react";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { Popup } from "@aure/ui/popup";
+import { Toggle } from "@aure/ui/toggle";
+import { SettingsIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { useNotesAndChecklists } from "../hooks/useNotesAndChecklists";
 import CleanupModal from "./CleanupModal";
@@ -26,47 +26,51 @@ export default function NotesSettingsPopup() {
                     <Button
                         {...props}
                         variant={isPopupOpen ? "primary-active" : "ghost"}
-                        size="icon-sm"
+                        size="icon-xs"
+                        aria-label="Notes settings"
+                        title="Settings"
                     >
-                        <SettingsIcon className="size-4" />
+                        <SettingsIcon className="size-3.5" />
                     </Button>
                 )}
-                className="py-3 px-4 min-w-40"
+                className="py-3 px-4 min-w-56"
             >
-                <div className="flex flex-col gap-y-3">
-                    <BetterTypography
+                <div className="flex flex-col gap-y-2.5">
+                    <Typography
                         variant="sm"
                         weight="medium"
-                        className="border-b border-border pb-1"
+                        className="border-b border-border/40 pb-1.5"
                     >
                         Settings
-                    </BetterTypography>
+                    </Typography>
 
-                    <ul className="flex flex-col gap-y-1">
-                        <li>
+                    <div
+                        className="flex items-center justify-between gap-3 py-0.5 cursor-pointer select-none"
+                        onClick={() => setShowChecked(!showChecked)}
+                    >
+                        <Typography variant="xs" weight="medium">
+                            Show Checked Tasks
+                        </Typography>
+                        <div onClick={(e) => e.stopPropagation()}>
                             <Toggle
                                 checked={showChecked}
                                 onCheckedChange={setShowChecked}
                                 size="sm"
-                                leftLabel={
-                                    <BetterTypography variant="xs">
-                                        Display Checked Tasks
-                                    </BetterTypography>
-                                }
                             />
-                        </li>
-                    </ul>
+                        </div>
+                    </div>
 
-                    <div className="border-t border-border pt-2 mt-1">
+                    <div className="border-t border-border/40 pt-2">
                         <Button
                             variant="ghost-destructive"
-                            className="w-full justify-start gap-2 h-8"
+                            size="sm"
+                            className="w-full justify-start"
+                            leftIcon={<Trash2Icon className="size-3.5" />}
                             onClick={handleCleanupClick}
                         >
-                            <TrashIcon className="size-3.5" />
-                            <BetterTypography variant="xs" weight="medium">
+                            <Typography variant="xs" weight="medium">
                                 Cleanup Data
-                            </BetterTypography>
+                            </Typography>
                         </Button>
                     </div>
                 </div>

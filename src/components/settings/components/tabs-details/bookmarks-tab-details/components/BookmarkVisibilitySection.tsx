@@ -1,137 +1,61 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
-import Toggle from "@/components/ui/Toggle";
+import { Typography } from "@aure/ui/typography";
+import { Toggle } from "@aure/ui/toggle";
 import { useSettingsStore } from "@/stores";
-import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
+import { SettingCard, SettingSection } from "../../../shared";
 
-interface FormValues {
-  show_top_sites: boolean;
-  show_favorites: boolean;
-  show_folders: boolean;
-  show_routines: boolean;
-}
+const VISIBILITY_OPTIONS = [
+  {
+    key: "show_top_sites",
+    label: "Show top sites",
+    toastLabel: "Top sites",
+  },
+  {
+    key: "show_favorites",
+    label: "Show favorite websites",
+    toastLabel: "Favorite websites",
+  },
+  {
+    key: "show_folders",
+    label: "Show folders",
+    toastLabel: "Folders",
+  },
+  {
+    key: "show_routines",
+    label: "Show routines",
+    toastLabel: "Routines",
+  },
+] as const;
 
 export default function BookmarkVisibilitySection() {
   const { settings, update } = useSettingsStore();
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { isDirty, isSubmitting, isValid },
-  } = useForm<FormValues>({
-    defaultValues: {
-      show_top_sites: settings?.show_top_sites ?? true,
-      show_favorites: settings?.show_favorites ?? true,
-      show_folders: settings?.show_folders ?? true,
-      show_routines: settings?.show_routines ?? true,
-    },
-  });
-
-  useEffect(() => {
-    reset({
-      show_top_sites: settings?.show_top_sites ?? true,
-      show_favorites: settings?.show_favorites ?? true,
-      show_folders: settings?.show_folders ?? true,
-      show_routines: settings?.show_routines ?? true,
-    });
-  }, [settings, reset]);
-
-  const onSubmit = async (data: FormValues) => {
-    await update(data);
-    toast.success("Settings updated!");
-    reset(data);
+  const handleToggle = async (
+    key: (typeof VISIBILITY_OPTIONS)[number]["key"],
+    toastLabel: string,
+    checked: boolean,
+  ) => {
+    await update({ [key]: checked });
+    toast.success(`${toastLabel} ${checked ? "shown" : "hidden"} on Home`);
   };
 
   return (
-    <div className="flex flex-col gap-y-3">
-      <div className="flex-center-between">
-        <BetterTypography variant="md" weight="semibold" as="h3">
-          Display Options
-        </BetterTypography>
-      </div>
-
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-y-2 p-4 rounded-3xl liquid-glass"
-      >
-        <Controller
-          name="show_top_sites"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <Toggle
-              checked={value}
-              onCheckedChange={onChange}
-              leftLabel={
-                <BetterTypography variant="sm" weight="medium">
-                  Show top sites?
-                </BetterTypography>
-              }
-            />
-          )}
-        />
-
-        <Controller
-          name="show_favorites"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <Toggle
-              checked={value}
-              onCheckedChange={onChange}
-              leftLabel={
-                <BetterTypography variant="sm" weight="medium">
-                  Show favorite websites?
-                </BetterTypography>
-              }
-            />
-          )}
-        />
-
-        <Controller
-          name="show_folders"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <Toggle
-              checked={value}
-              onCheckedChange={onChange}
-              leftLabel={
-                <BetterTypography variant="sm" weight="medium">
-                  Show folders?
-                </BetterTypography>
-              }
-            />
-          )}
-        />
-
-        <Controller
-          name="show_routines"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <Toggle
-              checked={value}
-              onCheckedChange={onChange}
-              leftLabel={
-                <BetterTypography variant="sm" weight="medium">
-                  Show routines?
-                </BetterTypography>
-              }
-            />
-          )}
-        />
-
-        <div className="mt-6 w-full flex justify-end">
-          <Button
-            type="submit"
-            disabled={!isDirty || !isValid || isSubmitting}
-            variant="primary-active"
+    <SettingSection title="Display Options">
+      <SettingCard className="gap-y-3">
+        {VISIBILITY_OPTIONS.map(({ key, label, toastLabel }) => (
+          <Toggle
+            key={key}
             size="sm"
-          >
-            <BetterTypography variant="sm">Save Changes</BetterTypography>
-          </Button>
-        </div>
-      </form>
-    </div>
+            checked={settings?.[key] ?? true}
+            onCheckedChange={(checked) => handleToggle(key, toastLabel, checked)}
+            leftLabel={
+              <Typography variant="sm" weight="medium">
+                {label}
+              </Typography>
+            }
+          />
+        ))}
+      </SettingCard>
+    </SettingSection>
   );
 }

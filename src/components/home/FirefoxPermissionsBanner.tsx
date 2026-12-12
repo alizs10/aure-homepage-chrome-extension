@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { BetterTypography } from "../common/BetterTypography";
-import Button from "../ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
 import { ShieldCheckIcon } from "lucide-react";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
 import { useHostPermissions, isFirefox } from "@/lib/browser";
 
 const DISMISSED_STORAGE_KEY = "aure_firefox_perm_banner_dismissed";
@@ -42,17 +42,17 @@ export default function FirefoxPermissionsBanner() {
 
     return (
         <div className="z-99 fixed mb-0 inset-x-5 md:right-auto bottom-16 xl:bottom-5 w-fit md:max-w-sm">
-            <div className="p-4 md:p-5 liquid-glass-sm rounded-3xl flex flex-col justify-between gap-3">
+            <div className="p-4 md:p-5 glass-sm rounded-3xl flex flex-col justify-between gap-3">
                 <div className="flex flex-col gap-y-0.5">
                     <div className="w-full flex justify-between items-start">
-                        <BetterTypography variant="md" weight="semibold">
+                        <Typography variant="md" weight="semibold">
                             Enable Live Suggestions & External Features
-                        </BetterTypography>
+                        </Typography>
                         <ShieldCheckIcon className="h-auto w-5 sm:w-7 md:w-18 text-primary" />
                     </div>
-                    <BetterTypography variant="sm" className="text-muted-foreground text-pretty">
+                    <Typography variant="sm" className="text-muted-foreground text-pretty">
                         Firefox requires permission to load live search suggestions and network info. Grant permissions with one native prompt.
-                    </BetterTypography>
+                    </Typography>
                 </div>
 
                 <div className="flex items-center gap-x-2">
@@ -63,9 +63,9 @@ export default function FirefoxPermissionsBanner() {
                         title="Dismiss notification"
                         className="flex-1"
                     >
-                        <BetterTypography variant="sm" weight="medium" className="text-nowrap">
+                        <Typography variant="sm" weight="medium" className="text-nowrap">
                             Dismiss
-                        </BetterTypography>
+                        </Typography>
 
                     </Button>
                     <Button
@@ -74,9 +74,9 @@ export default function FirefoxPermissionsBanner() {
                         onClick={handleGrant}
                         className="flex-1"
                     >
-                        <BetterTypography variant="sm" weight="medium" className="text-nowrap">
+                        <Typography variant="sm" weight="medium" className="text-nowrap">
                             Grant Permissions
-                        </BetterTypography>
+                        </Typography>
                     </Button>
                 </div>
             </div>

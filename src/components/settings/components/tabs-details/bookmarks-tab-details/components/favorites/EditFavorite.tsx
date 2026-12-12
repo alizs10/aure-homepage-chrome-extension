@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button'
+import { Button } from "@aure/ui/button";
 import { PenIcon } from 'lucide-react'
 import { useState } from 'react'
 import FavoriteModal from './modals/FavoriteModal'
@@ -22,7 +22,11 @@ export default function EditFavorite({ favorite }: EditFavoriteProps) {
         <>
             <Button
                 onClick={toggle}
-                size='icon-sm' variant='warning'>
+                size='icon-sm'
+                variant='warning'
+                aria-label={`Edit ${favorite.title}`}
+                title="Edit favorite"
+            >
                 <PenIcon className='size-4' />
             </Button>
 

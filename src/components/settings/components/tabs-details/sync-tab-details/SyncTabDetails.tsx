@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import browser from 'webextension-polyfill';
 import {
-    EyeIcon,
-    EyeOffIcon,
     HardDriveIcon,
     Loader2,
     LockIcon,
     RefreshCwIcon,
     UnlinkIcon,
 } from 'lucide-react';
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 import ExistingRemoteDataModal from '@/components/sync/ExistingRemoteDataModal';
 import UnlockSyncModal from '@/components/sync/UnlockSyncModal';
-import Badge from '@/components/ui/Badge';
-import Button from '@/components/ui/Button';
-import Dropdown from '@/components/ui/Dropdown';
-import TextInput from '@/components/ui/TextInput';
-import Toggle from '@/components/ui/Toggle';
+import { Badge } from "@aure/ui/badge";
+import { Button } from "@aure/ui/button";
+import { ConfirmDialog } from "@aure/ui/dialog";
+import { Skeleton } from "@aure/ui/skeleton";
+import {
+    SettingCard,
+    SettingPasswordInput,
+    SettingSelectRow,
+    SettingToggleRow,
+} from "../../shared";
 import { SYNC_STORAGE_KEYS } from '@/constants/storage_keys';
 import {
     applyInitialSyncStrategy,
@@ -37,7 +40,7 @@ import {
     type SyncStatus,
     type SyncStrategy,
 } from '@/lib/sync';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 
 const INTERVAL_OPTIONS = [
     { label: 'Every 5 minutes', value: 5 },
@@ -78,8 +81,6 @@ export default function SyncTabDetails() {
     const [encryptionEnabled, setEncryptionEnabled] = useState(false);
     const [passphrase, setPassphrase] = useState('');
     const [passphraseConfirm, setPassphraseConfirm] = useState('');
-    const [showPassphrase, setShowPassphrase] = useState(false);
-    const [showPassphraseConfirm, setShowPassphraseConfirm] = useState(false);
 
     // Action & modal state
     const [isSyncing, setIsSyncing] = useState(false);
@@ -89,6 +90,7 @@ export default function SyncTabDetails() {
     const [unlockStrategy, setUnlockStrategy] = useState<SyncStrategy>('merge');
     const [unlockVerifyOnly, setUnlockVerifyOnly] = useState(false);
     const [showChoiceModal, setShowChoiceModal] = useState(false);
+    const [showDisconnectConfirm, setShowDisconnectConfirm] = useState(false);
 
     const refreshSyncState = useCallback(async () => {
         const [cfg, st] = await Promise.all([getSyncConfig(), getSyncStatus()]);
@@ -325,8 +327,6 @@ export default function SyncTabDetails() {
             setConfig(nextConfig);
             setPassphrase('');
             setPassphraseConfirm('');
-            setShowPassphrase(false);
-            setShowPassphraseConfirm(false);
             if (nextConfig.provider === 'gdrive' && nextConfig.gdrive?.accessToken) {
                 await reloadAllStoresAfterSync();
                 setStatus(await getSyncStatus());
@@ -355,23 +355,40 @@ export default function SyncTabDetails() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center py-12">
-                <Loader2 className="size-6 animate-spin text-primary" />
+            <div className="flex flex-col gap-y-4">
+                <Skeleton className="h-6 w-44 rounded-xl" />
+                <Skeleton className="h-24 w-full rounded-3xl" />
+                <Skeleton className="h-16 w-full rounded-3xl" />
             </div>
         );
     }
 
     return (
-        <div className="h-fit flex-1 flex flex-col gap-y-4">
+        <div className="h-fit flex-1 flex flex-col gap-y-6">
             {viewState === 'disconnected' && (
-                <>
+                <SettingCard className="gap-y-4">
                     <div className="flex flex-col gap-y-1">
-                        <BetterTypography variant="md" weight="semibold">
+                        <Typography variant="md" weight="semibold">
                             Google Drive Sync
-                        </BetterTypography>
-                        <BetterTypography variant="xs" className="text-muted-foreground leading-relaxed">
+                        </Typography>
+                        <Typography variant="xs" className="text-muted-foreground leading-relaxed">
                             Sync your bookmarks, notes, widgets, settings, and custom wallpapers directly to a hidden app folder inside your own Google Drive. Aure never runs a sync server and cannot access any other files in your Drive.
-                        </BetterTypography>
+                        </Typography>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div className="p-3 rounded-2xl bg-secondary/40 flex flex-col gap-y-0.5">
+                            <Typography variant="xs" weight="semibold">1. Connect Drive</Typography>
+                            <Typography variant="xxs" className="text-muted-foreground">Sign in with your Google account</Typography>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-secondary/40 flex flex-col gap-y-0.5">
+                            <Typography variant="xs" weight="semibold">2. Choose Strategy</Typography>
+                            <Typography variant="xxs" className="text-muted-foreground">Merge or restore existing backups</Typography>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-secondary/40 flex flex-col gap-y-0.5">
+                            <Typography variant="xs" weight="semibold">3. Encrypt (Optional)</Typography>
+                            <Typography variant="xxs" className="text-muted-foreground">Protect data with AES-256-GCM</Typography>
+                        </div>
                     </div>
 
                     <Button
@@ -388,30 +405,30 @@ export default function SyncTabDetails() {
                         }
                         className="w-full sm:w-fit"
                     >
-                        <BetterTypography variant="sm" weight="medium">
+                        <Typography variant="sm" weight="medium">
                             {isConnecting ? 'Connecting...' : 'Continue with Google Drive'}
-                        </BetterTypography>
+                        </Typography>
                     </Button>
-                </>
+                </SettingCard>
             )}
 
             {viewState === 'pending-setup' && (
-                <>
+                <SettingCard>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-col gap-y-0.5">
                             <div className="flex items-center gap-x-2">
-                                <BetterTypography variant="md" weight="semibold">
+                                <Typography variant="md" weight="semibold">
                                     Google Drive Sync
-                                </BetterTypography>
+                                </Typography>
                                 <Badge variant="secondary" size="xs" withDot>
                                     Setup Incomplete
                                 </Badge>
                             </div>
-                            <BetterTypography variant="xs" className="text-muted-foreground">
+                            <Typography variant="xs" className="text-muted-foreground">
                                 {config.gdrive?.accountEmail
                                     ? `Connected as ${config.gdrive.accountEmail}. Choose how to handle your existing Google Drive data to finish.`
                                     : 'Choose how to handle your existing Google Drive data to finish setup.'}
-                            </BetterTypography>
+                            </Typography>
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -421,35 +438,36 @@ export default function SyncTabDetails() {
                                 onClick={() => openPendingSetupModal(config)}
                                 disabled={isSyncRunning}
                             >
-                                <BetterTypography variant="xs" weight="medium">
+                                <Typography variant="xs" weight="medium">
                                     Continue Setup
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                             <Button
                                 variant="ghost-destructive"
                                 size="sm"
-                                onClick={() => void handleDisconnect()}
+                                onClick={() => setShowDisconnectConfirm(true)}
                                 disabled={isSyncRunning}
                                 leftIcon={<UnlinkIcon className="size-3.5" />}
                             >
-                                <BetterTypography variant="xs" weight="medium">
+                                <Typography variant="xs" weight="medium">
                                     Disconnect
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                         </div>
                     </div>
-                </>
+                </SettingCard>
             )}
 
             {(viewState === 'locked' || viewState === 'ready') && (
                 <>
                     {/* Account & Status Header */}
+                    <SettingCard>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-col gap-y-0.5">
                             <div className="flex items-center gap-x-2 flex-wrap">
-                                <BetterTypography variant="md" weight="semibold">
+                                <Typography variant="md" weight="semibold">
                                     Google Drive Sync
-                                </BetterTypography>
+                                </Typography>
                                 {viewState === 'locked' ? (
                                     <Badge variant="secondary" size="xs" withDot>
                                         Locked
@@ -472,10 +490,10 @@ export default function SyncTabDetails() {
                                     </Badge>
                                 )}
                             </div>
-                            <BetterTypography variant="xs" className="text-muted-foreground">
+                            <Typography variant="xs" className="text-muted-foreground">
                                 {config.gdrive?.accountEmail ? `${config.gdrive.accountEmail} · ` : ''}
                                 Last synced: {formatTimestamp(status.lastSyncedAt)}
-                            </BetterTypography>
+                            </Typography>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
@@ -494,9 +512,9 @@ export default function SyncTabDetails() {
                                             )
                                         }
                                     >
-                                        <BetterTypography variant="xs" weight="medium">
+                                        <Typography variant="xs" weight="medium">
                                             {isSyncRunning ? 'Syncing...' : 'Sync Now'}
-                                        </BetterTypography>
+                                        </Typography>
                                     </Button>
                                     <Button
                                         variant="ghost"
@@ -504,33 +522,34 @@ export default function SyncTabDetails() {
                                         onClick={handleReconnectOrSwitch}
                                         disabled={isSyncRunning}
                                     >
-                                        <BetterTypography variant="xs" weight="medium">
+                                        <Typography variant="xs" weight="medium">
                                             Switch Account
-                                        </BetterTypography>
+                                        </Typography>
                                     </Button>
                                 </>
                             )}
                             <Button
                                 variant="ghost-destructive"
                                 size="sm"
-                                onClick={() => void handleDisconnect()}
+                                onClick={() => setShowDisconnectConfirm(true)}
                                 disabled={isSyncRunning}
                                 leftIcon={<UnlinkIcon className="size-3.5" />}
                             >
-                                <BetterTypography variant="xs" weight="medium">
+                                <Typography variant="xs" weight="medium">
                                     Disconnect
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                         </div>
                     </div>
+                    </SettingCard>
 
                     {viewState === 'locked' && (
-                        <div className="p-3 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-between gap-3">
-                            <div className="flex items-start gap-x-2">
+                        <div className="p-4 rounded-3xl bg-primary/10 border border-primary/25 flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-start gap-x-2 min-w-0 flex-1">
                                 <LockIcon className="size-4 text-primary shrink-0 mt-0.5" />
-                                <BetterTypography variant="xs" className="text-foreground">
+                                <Typography variant="xs" className="text-foreground">
                                     Your synced data is encrypted. Enter your sync passphrase to unlock and sync.
-                                </BetterTypography>
+                                </Typography>
                             </div>
                             <Button
                                 variant="primary-active"
@@ -544,18 +563,18 @@ export default function SyncTabDetails() {
                                 disabled={isSyncRunning}
                                 className="shrink-0"
                             >
-                                <BetterTypography variant="xs" weight="medium">
+                                <Typography variant="xs" weight="medium">
                                     Unlock
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                         </div>
                     )}
 
                     {hasConnectionError && (
-                        <div className="flex items-center justify-between gap-3">
-                            <BetterTypography variant="xs" className="text-destructive">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <Typography variant="xs" className="text-destructive min-w-0 flex-1">
                                 {status.lastError}
-                            </BetterTypography>
+                            </Typography>
                             <Button
                                 variant="primary"
                                 size="sm"
@@ -563,9 +582,9 @@ export default function SyncTabDetails() {
                                 disabled={isSyncRunning}
                                 className="shrink-0"
                             >
-                                <BetterTypography variant="xs" weight="medium">
+                                <Typography variant="xs" weight="medium">
                                     {isConnecting ? 'Reconnecting...' : 'Reconnect'}
-                                </BetterTypography>
+                                </Typography>
                             </Button>
                         </div>
                     )}
@@ -573,73 +592,47 @@ export default function SyncTabDetails() {
                     {viewState === 'ready' && (
                         <>
                             {/* Row: Automatic Background Sync */}
-                            <div className="pt-4 border-t border-border/40 flex items-center justify-between gap-x-4">
-                                <div className="flex flex-col gap-y-0.5">
-                                    <BetterTypography variant="sm" weight="medium">
-                                        Automatic Background Sync
-                                    </BetterTypography>
-                                    <BetterTypography variant="xs" className="text-muted-foreground">
-                                        Automatically sync changes in the background across your connected devices.
-                                    </BetterTypography>
-                                </div>
-                                <Toggle
-                                    size="md"
-                                    checked={config.enabled}
-                                    onCheckedChange={handleToggleEnabled}
-                                />
-                            </div>
+                            <SettingToggleRow
+                                className="pt-4 border-t border-border/40"
+                                label="Automatic Background Sync"
+                                description="Automatically sync changes in the background across your connected devices."
+                                checked={config.enabled}
+                                onCheckedChange={handleToggleEnabled}
+                            />
 
                             {/* Row: Sync Frequency */}
                             {config.enabled && (
-                                <div className="pt-4 border-t border-border/40 flex items-center justify-between gap-x-4">
-                                    <div className="flex flex-col gap-y-0.5">
-                                        <BetterTypography variant="sm" weight="medium">
-                                            Sync Frequency
-                                        </BetterTypography>
-                                        <BetterTypography variant="xs" className="text-muted-foreground">
-                                            How often Aure checks Google Drive for updates.
-                                        </BetterTypography>
-                                    </div>
-                                    <Dropdown
-                                        value={
-                                            config.autoSyncIntervalMinutes > 0
-                                                ? config.autoSyncIntervalMinutes
-                                                : 15
-                                        }
-                                        options={INTERVAL_OPTIONS}
-                                        onValueChange={handleIntervalChange}
-                                    />
-                                </div>
+                                <SettingSelectRow
+                                    className="pt-4 border-t border-border/40"
+                                    label="Sync Frequency"
+                                    description="How often Aure checks Google Drive for updates."
+                                    value={
+                                        config.autoSyncIntervalMinutes > 0
+                                            ? config.autoSyncIntervalMinutes
+                                            : 15
+                                    }
+                                    options={INTERVAL_OPTIONS}
+                                    onValueChange={handleIntervalChange}
+                                />
                             )}
 
                             {/* Row: Password Encryption */}
                             <div className="pt-4 border-t border-border/40 flex flex-col gap-y-3">
-                                <div className="flex items-center justify-between gap-x-4">
-                                    <div className="flex flex-col gap-y-0.5">
-                                        <BetterTypography variant="sm" weight="medium">
-                                            Password Encryption (Optional)
-                                        </BetterTypography>
-                                        <BetterTypography variant="xs" className="text-muted-foreground">
-                                            Encrypt your synced data with a passphrase (AES-256-GCM) before uploading to Google Drive.
-                                        </BetterTypography>
-                                    </div>
-                                    <Toggle
-                                        size="md"
-                                        checked={encryptionEnabled}
-                                        onCheckedChange={setEncryptionEnabled}
-                                    />
-                                </div>
+                                <SettingToggleRow
+                                    label="Password Encryption (Optional)"
+                                    description="Encrypt your synced data with a passphrase (AES-256-GCM) before uploading to Google Drive."
+                                    checked={encryptionEnabled}
+                                    onCheckedChange={setEncryptionEnabled}
+                                />
 
                                 {(encryptionEnabled || config.encryptionEnabled) && (
                                     <div className="flex flex-col gap-y-3 pt-3 border-t border-border/40">
                                         {encryptionEnabled && (
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                <div className="flex flex-col gap-y-1">
-                                                    <BetterTypography variant="xs" weight="medium">
-                                                        Passphrase
-                                                    </BetterTypography>
-                                                    <TextInput
-                                                        type={showPassphrase ? 'text' : 'password'}
+                                            <div className="flex flex-col gap-y-2">
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                    <SettingPasswordInput
+                                                        id="sync-passphrase"
+                                                        label="Passphrase"
                                                         autoComplete="new-password"
                                                         value={passphrase}
                                                         onChange={(e) => setPassphrase(e.target.value)}
@@ -648,90 +641,74 @@ export default function SyncTabDetails() {
                                                                 ? 'New passphrase (min 8 chars)'
                                                                 : 'Minimum 8 characters'
                                                         }
-                                                        className="pr-10"
-                                                    >
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setShowPassphrase((v) => !v)}
-                                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                                                            aria-label={
-                                                                showPassphrase
-                                                                    ? 'Hide passphrase'
-                                                                    : 'Show passphrase'
-                                                            }
-                                                        >
-                                                            {showPassphrase ? (
-                                                                <EyeOffIcon className="size-4" />
-                                                            ) : (
-                                                                <EyeIcon className="size-4" />
-                                                            )}
-                                                        </button>
-                                                    </TextInput>
-                                                </div>
+                                                    />
 
-                                                <div className="flex flex-col gap-y-1">
-                                                    <BetterTypography variant="xs" weight="medium">
-                                                        Confirm Passphrase
-                                                    </BetterTypography>
-                                                    <TextInput
-                                                        type={showPassphraseConfirm ? 'text' : 'password'}
+                                                    <SettingPasswordInput
+                                                        id="sync-passphrase-confirm"
+                                                        label="Confirm Passphrase"
                                                         autoComplete="new-password"
                                                         value={passphraseConfirm}
-                                                        onChange={(e) =>
-                                                            setPassphraseConfirm(e.target.value)
-                                                        }
+                                                        onChange={(e) => setPassphraseConfirm(e.target.value)}
                                                         placeholder={
                                                             config.encryptionEnabled
                                                                 ? 'Re-enter new passphrase'
                                                                 : 'Re-enter passphrase'
                                                         }
-                                                        className="pr-10"
-                                                    >
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                setShowPassphraseConfirm((v) => !v)
-                                                            }
-                                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                                                            aria-label={
-                                                                showPassphraseConfirm
-                                                                    ? 'Hide confirm passphrase'
-                                                                    : 'Show confirm passphrase'
-                                                            }
-                                                        >
-                                                            {showPassphraseConfirm ? (
-                                                                <EyeOffIcon className="size-4" />
-                                                            ) : (
-                                                                <EyeIcon className="size-4" />
-                                                            )}
-                                                        </button>
-                                                    </TextInput>
+                                                        showLabel="Show confirm passphrase"
+                                                        hideLabel="Hide confirm passphrase"
+                                                    />
                                                 </div>
+
+                                                {(passphrase.length > 0 || passphraseConfirm.length > 0) && (
+                                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                                        <Typography
+                                                            variant="xs"
+                                                            className={passphrase.length >= 8 ? "text-success" : "text-warning"}
+                                                        >
+                                                            {passphrase.length >= 8
+                                                                ? "Length: 8+ characters"
+                                                                : `${passphrase.length}/8 characters minimum`}
+                                                        </Typography>
+                                                        {passphraseConfirm.length > 0 && (
+                                                            <Typography
+                                                                variant="xs"
+                                                                className={passphrase === passphraseConfirm ? "text-success" : "text-destructive"}
+                                                            >
+                                                                {passphrase === passphraseConfirm
+                                                                    ? "Passphrases match"
+                                                                    : "Passphrases do not match"}
+                                                            </Typography>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
 
-                                        <div className="flex items-center justify-between gap-3">
-                                            <BetterTypography variant="xs" className="text-muted-foreground">
+                                        <div className="flex flex-col gap-y-3">
+                                            <Typography variant="xs" className="text-muted-foreground">
                                                 {encryptionEnabled
                                                     ? config.encryptionEnabled
                                                         ? 'Passphrase is saved securely on this device. Enter a new one above to update it.'
                                                         : 'Do not lose your passphrase — forgotten passphrases cannot be recovered.'
                                                     : 'Click Disable Encryption to store your synced data without a passphrase.'}
-                                            </BetterTypography>
-                                            <Button
-                                                variant="primary"
-                                                size="sm"
-                                                onClick={handleSaveEncryption}
-                                                disabled={isSyncRunning}
-                                            >
-                                                <BetterTypography variant="xs" weight="medium">
-                                                    {encryptionEnabled
-                                                        ? config.encryptionEnabled
-                                                            ? 'Update Passphrase'
-                                                            : 'Enable Encryption'
-                                                        : 'Disable Encryption'}
-                                                </BetterTypography>
-                                            </Button>
+                                            </Typography>
+                                            <div className="flex justify-end">
+                                                <Button
+                                                    variant="primary-active"
+                                                    size="sm"
+                                                    onClick={handleSaveEncryption}
+                                                    disabled={isSyncRunning}
+                                                    className="w-full sm:w-fit"
+                                                >
+                                                    <Typography variant="xs" weight="medium">
+                                                        {encryptionEnabled
+                                                            ? config.encryptionEnabled
+                                                                ? 'Update Passphrase'
+                                                                : 'Enable Encryption'
+                                                            : 'Disable Encryption'}
+                                                    </Typography>
+                                                </Button>
+                                            </div>
                                         </div>
                                     </div>
                                 )}
@@ -774,6 +751,21 @@ export default function SyncTabDetails() {
                 onSelectStrategy={(strategy) => {
                     void handleSelectInitialStrategy(strategy);
                 }}
+            />
+
+            <ConfirmDialog
+                open={showDisconnectConfirm}
+                onClose={() => setShowDisconnectConfirm(false)}
+                onCancel={() => setShowDisconnectConfirm(false)}
+                onConfirm={() => {
+                    setShowDisconnectConfirm(false);
+                    void handleDisconnect();
+                }}
+                title="Disconnect Google Drive?"
+                description="Automatic sync will stop and your local encryption passphrase key will be removed. Your local data and Google Drive files will remain intact."
+                cancelText="Cancel"
+                confirmText="Disconnect"
+                confirmVariant="destructive"
             />
         </div>
     );

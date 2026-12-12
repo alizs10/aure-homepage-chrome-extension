@@ -1,4 +1,4 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 import { cn } from '@/lib/util';
 import { Popover } from '@base-ui/react/popover'; // 🎯 Using Popover for interactive content
 import { useCallback, useState } from 'react';
@@ -57,9 +57,9 @@ export default function MoodSquare({ moodDayItem }: MoodSquareProps) {
                         <div className="shrink-0">
                             {moodIcon(moodDayItem.mood)}
                         </div>
-                        <BetterTypography className="text-nowrap" variant="xs">
+                        <Typography className="text-nowrap" variant="xs">
                             {tooltipContent(moodDayItem.date)}
-                        </BetterTypography>
+                        </Typography>
 
                         {/* 🎯 Interactive element is now safely inside a Popover, not a Tooltip */}
                         <EditMood mood={moodDayItem} />

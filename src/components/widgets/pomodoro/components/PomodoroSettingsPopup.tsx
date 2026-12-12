@@ -3,14 +3,14 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import browser from 'webextension-polyfill'
-import { toast } from '@/stores/useToastStore'
+import { toast } from "@aure/ui/toast"
 
-import { BetterTypography } from '@/components/common/BetterTypography'
-import Button from '@/components/ui/Button'
-import ModalHeader from '@/components/ui/modal/ModalHeader'
-import ModalWrapper from '@/components/ui/modal/ModalWrapper'
-import Toggle from '@/components/ui/Toggle'
-import Slider from '@/components/ui/Slider'
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
+import { Toggle } from "@aure/ui/toggle";
+import { Slider } from "@aure/ui/slider";
 import { usePomodoro } from '../hooks/usePomodoro'
 import { DEFAULT_POMODORO_SETTINGS } from '../types'
 
@@ -106,24 +106,26 @@ export default function PomodoroSettingsPopup({ open, onClose }: PomodoroSetting
 
     return (
         <ModalWrapper open={open} onClose={onClose}>
-            <div className="rounded-3xl liquid-glass p-5 flex flex-col gap-4 w-full max-w-4/5 sm:max-w-md max-h-[80vh] overflow-y-scroll scrollbar-none">
+            <div className="relative z-0 rounded-3xl flex flex-col w-full max-w-4/5 max-h-[80vh] overflow-hidden">
+                <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
+                <div className="flex-1 min-h-0 p-5 flex flex-col gap-4 sm:max-w-md overflow-y-scroll scrollbar-none">
                 <ModalHeader title="Pomodoro Settings" onClose={onClose} />
 
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
 
                     {/* Durations Section */}
                     <div className="flex flex-col gap-y-3">
-                        <BetterTypography variant="sm" weight="medium" className="text-muted-foreground">
+                        <Typography variant="sm" weight="medium" className="text-muted-foreground">
                             Durations
-                        </BetterTypography>
+                        </Typography>
 
                         <div className="flex flex-col gap-4">
                             <div className="flex flex-col gap-2">
                                 <div className="flex justify-between items-center">
-                                    <BetterTypography variant="sm" weight="medium">Focus</BetterTypography>
-                                    <BetterTypography variant="sm" weight="semibold" className="text-primary tabular-nums">
+                                    <Typography variant="sm" weight="medium">Focus</Typography>
+                                    <Typography variant="sm" weight="semibold" className="text-primary tabular-nums">
                                         {focusDuration} min
-                                    </BetterTypography>
+                                    </Typography>
                                 </div>
                                 <Slider
                                     value={focusDuration}
@@ -136,10 +138,10 @@ export default function PomodoroSettingsPopup({ open, onClose }: PomodoroSetting
 
                             <div className="flex flex-col gap-2">
                                 <div className="flex justify-between items-center">
-                                    <BetterTypography variant="sm" weight="medium">Short Break</BetterTypography>
-                                    <BetterTypography variant="sm" weight="semibold" className="text-success tabular-nums">
+                                    <Typography variant="sm" weight="medium">Short Break</Typography>
+                                    <Typography variant="sm" weight="semibold" className="text-success tabular-nums">
                                         {shortBreakDuration} min
-                                    </BetterTypography>
+                                    </Typography>
                                 </div>
                                 <Slider
                                     value={shortBreakDuration}
@@ -152,10 +154,10 @@ export default function PomodoroSettingsPopup({ open, onClose }: PomodoroSetting
 
                             <div className="flex flex-col gap-2">
                                 <div className="flex justify-between items-center">
-                                    <BetterTypography variant="sm" weight="medium">Long Break</BetterTypography>
-                                    <BetterTypography variant="sm" weight="semibold" className="text-warning tabular-nums">
+                                    <Typography variant="sm" weight="medium">Long Break</Typography>
+                                    <Typography variant="sm" weight="semibold" className="text-warning tabular-nums">
                                         {longBreakDuration} min
-                                    </BetterTypography>
+                                    </Typography>
                                 </div>
                                 <Slider
                                     value={longBreakDuration}
@@ -170,15 +172,15 @@ export default function PomodoroSettingsPopup({ open, onClose }: PomodoroSetting
 
                     {/* Cycle Section */}
                     <div className="flex flex-col gap-y-3">
-                        <BetterTypography variant="sm" weight="medium" className="text-muted-foreground">
+                        <Typography variant="sm" weight="medium" className="text-muted-foreground">
                             Cycle
-                        </BetterTypography>
+                        </Typography>
                         <div className="flex flex-col gap-2">
                             <div className="flex justify-between items-center">
-                                <BetterTypography variant="sm" weight="medium">Sessions before Long Break</BetterTypography>
-                                <BetterTypography variant="sm" weight="semibold" className="text-foreground tabular-nums">
+                                <Typography variant="sm" weight="medium">Sessions before Long Break</Typography>
+                                <Typography variant="sm" weight="semibold" className="text-foreground tabular-nums">
                                     {longBreakInterval} sessions
-                                </BetterTypography>
+                                </Typography>
                             </div>
                             <Slider
                                 value={longBreakInterval}
@@ -190,31 +192,31 @@ export default function PomodoroSettingsPopup({ open, onClose }: PomodoroSetting
                         </div>
 
                         <div className="flex items-center justify-between pt-3 mt-1 border-t border-border/30">
-                            <BetterTypography variant="sm" weight="medium" className="text-muted-foreground">
+                            <Typography variant="sm" weight="medium" className="text-muted-foreground">
                                 Total Cycle Time
-                            </BetterTypography>
-                            <BetterTypography variant="sm" weight="semibold" className="text-foreground tabular-nums">
+                            </Typography>
+                            <Typography variant="sm" weight="semibold" className="text-foreground tabular-nums">
                                 {formatTotalTime(totalMinutes)}
-                            </BetterTypography>
+                            </Typography>
                         </div>
                     </div>
 
                     {/* Behavior Section */}
                     <div className="flex flex-col gap-y-3">
-                        <BetterTypography variant="sm" weight="medium" className="text-muted-foreground">
+                        <Typography variant="sm" weight="medium" className="text-muted-foreground">
                             Behavior
-                        </BetterTypography>
+                        </Typography>
 
                         <div className="flex flex-col gap-3">
                             <Toggle
                                 size="sm"
-                                leftLabel={<BetterTypography variant="sm">Desktop notifications</BetterTypography>}
+                                leftLabel={<Typography variant="sm">Desktop notifications</Typography>}
                                 checked={watch('notifications')}
                                 onCheckedChange={handleNotificationsChange}
                             />
                             <Toggle
                                 size="sm"
-                                leftLabel={<BetterTypography variant="sm">Completion sound</BetterTypography>}
+                                leftLabel={<Typography variant="sm">Completion sound</Typography>}
                                 checked={watch('sound')}
                                 onCheckedChange={(v) => setValue('sound', v, { shouldDirty: true })}
                             />
@@ -231,6 +233,7 @@ export default function PomodoroSettingsPopup({ open, onClose }: PomodoroSetting
                         Save Settings
                     </Button>
                 </form>
+                </div>
             </div>
         </ModalWrapper>
     )

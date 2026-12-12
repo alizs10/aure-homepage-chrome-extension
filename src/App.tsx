@@ -1,4 +1,5 @@
-import { HashRouter, Route, Routes, Navigate } from "react-router-dom";
+import { HashRouter, Route, Routes, Navigate, Link } from "react-router-dom";
+import { UIProvider, type UILinkProps } from "@aure/ui/provider";
 import AppLoader from "./AppLoader";
 import Home from "./pages/Home";
 import Settings from "./pages/Settings";
@@ -6,10 +7,15 @@ import Wizard from "./pages/Wizard";
 import Layout from "./layouts/Layout";
 import AppLayout from "./layouts/AppLayout";
 
+function RouterLink({ href, ...props }: UILinkProps) {
+  return <Link to={href} {...props} />;
+}
+
 export default function App() {
   return (
     <HashRouter>
-      <AppLoader>
+      <UIProvider linkComponent={RouterLink}>
+        <AppLoader>
         <Routes>
           {/* Root Layout wraps EVERYTHING */}
           <Route element={<Layout />}>
@@ -28,7 +34,8 @@ export default function App() {
 
           </Route>
         </Routes>
-      </AppLoader>
+        </AppLoader>
+      </UIProvider>
     </HashRouter>
   )
 }

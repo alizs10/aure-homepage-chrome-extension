@@ -1,9 +1,9 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 import { AnimatePresence, motion } from "framer-motion";
 import { BoneIcon, CatIcon, SoupIcon } from "lucide-react";
 import { useMemo, useState, type PropsWithChildren } from "react";
-import { toast } from '@/stores/useToastStore';
-import Button from "../../../ui/Button";
+import { toast } from "@aure/ui/toast";
+import { Button } from "@aure/ui/button";
 import KillPetDialog from "../dialogs/KillPetDialog";
 import HardDeletePetDialog from "../dialogs/HardDeletePetDialog"; // 🌟 NEW IMPORT
 import { getPetAgeLabel, getRemainingFoodToday, isPetDead } from "../helpers";
@@ -77,28 +77,28 @@ export default function Cell({ children, pet }: PropsWithChildren & { pet: Pet }
                             size="xs"
                         >
                             {remainingFoodToday > 0 && (
-                                <BetterTypography variant="10">
+                                <Typography variant="10">
                                     {remainingFoodToday}
-                                </BetterTypography>
+                                </Typography>
                             )}
                         </Button>
                     )}
 
-                    <div className="rounded-3xl liquid-glass py-1 px-2 flex-row-center gap-x-0.5">
+                    <div className="rounded-3xl glass py-1 px-2 flex-row-center gap-x-0.5">
                         <CatIcon className="size-3.5" />
-                        <BetterTypography variant="10">
+                        <Typography variant="10">
                             {ageLabel}
-                        </BetterTypography>
+                        </Typography>
                     </div>
                 </div>
             </div>
 
-            <BetterTypography
+            <Typography
                 variant="10"
                 className="absolute z-0 left-1/2 top-1/2 -translate-x-1/2 text-muted-foreground text-nowrap"
             >
                 {isDead ? `${pet.name}'s ghost` : pet.name}
-            </BetterTypography>
+            </Typography>
 
             <PetMovement type={pet.type}>
                 {children}

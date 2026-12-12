@@ -1,6 +1,6 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import Dropdown from '@/components/ui/Dropdown';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { Tabs, TabsList } from "@aure/ui/tabs";
 import { addMonths, format, getYear, setYear, subMonths } from 'date-fns';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -9,6 +9,7 @@ import DayButton from '../DayButton';
 import { useCalendar } from '../hooks/useCalendar';
 import AttachedNote from './AttachedNote';
 import NewCalendarNote from './NewCalendarNote';
+import YearPicker from './YearPicker';
 
 export default function CalendarContent() {
     const { today, isTodaySelected, selectedDay, selectSelectedDay, month, selectMonth, getNoteForDay } = useCalendar();
@@ -28,32 +29,42 @@ export default function CalendarContent() {
     }, [selectedDay, getNoteForDay]);
 
     return (
-        <div className="h-full rounded-3xl liquid-glass flex flex-col gap-y-4 p-5">
+        <div className="h-full rounded-3xl glass flex flex-col gap-y-4 p-5">
             <div className="flex-center-between">
-                <BetterTypography className='capitalize text-nowrap' variant='14-16-20' weight='semibold' as="h3">
+                <Typography className='capitalize text-nowrap' variant='14-16-20' weight='semibold' as="h3">
                     Calendar
-                </BetterTypography>
+                </Typography>
 
-                <div className="flex-row-center gap-x-2 h-full">
-                    {(!isTodaySelected && selectedDay) && (
-                        <Button
-                            size="sm"
-                            variant='ghost'
-                            className="h-full"
-                            onClick={() => {
-                                selectSelectedDay(today);
-                                selectMonth(today);
-                            }}
+                {((!isTodaySelected && selectedDay) || (selectedDay && !hasAttachedNote)) && (
+                    <Tabs size="sm" className="w-fit">
+                        <TabsList
+                            className="gap-0"
+                            rightAction={
+                                <div className="flex-row-center gap-x-1">
+                                    {(!isTodaySelected && selectedDay) && (
+                                        <Button
+                                            size="xs"
+                                            variant='ghost'
+                                            onClick={() => {
+                                                selectSelectedDay(today);
+                                                selectMonth(today);
+                                            }}
+                                        >
+                                            <Typography variant="xs" weight="medium">
+                                                Today
+                                            </Typography>
+                                        </Button>
+                                    )}
+                                    {(selectedDay && !hasAttachedNote) && (
+                                        <NewCalendarNote />
+                                    )}
+                                </div>
+                            }
                         >
-                            <BetterTypography variant="xs" weight="medium">
-                                Today
-                            </BetterTypography>
-                        </Button>
-                    )}
-                    {(selectedDay && !hasAttachedNote) && (
-                        <NewCalendarNote />
-                    )}
-                </div>
+                            {null}
+                        </TabsList>
+                    </Tabs>
+                )}
             </div>
 
             <div className="flex-1 min-h-0 w-full">
@@ -68,22 +79,19 @@ export default function CalendarContent() {
 
                     <div className="flex-row-center gap-x-1 h-8">
                         {/* Full month and year displayed as plain typography */}
-                        <BetterTypography
+                        <Typography
                             as="span"
                             variant="sm"
                             weight="medium"
                         >
                             {format(month, "MMMM yyyy")}
-                        </BetterTypography>
+                        </Typography>
 
                         {/* Icon-only dropdown trigger seamlessly attached to the typography */}
-                        <Dropdown<number>
+                        <YearPicker
                             value={getYear(month)}
                             options={years}
-                            triggerVariant="ghost"
-                            hideLabel
                             onValueChange={(year) => selectMonth(setYear(month, year))}
-                            triggerClassName='h-full'
                         />
                     </div>
 

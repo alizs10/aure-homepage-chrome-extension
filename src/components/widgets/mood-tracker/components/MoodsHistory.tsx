@@ -1,4 +1,4 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 import { useCallback } from "react";
 import { getMoodTextColor } from "../constants/moods";
 import { useMoodTracker } from "../hooks/useMoodTracker";
@@ -22,13 +22,13 @@ export default function MoodsHistory() {
     return (
         <div className="flex-1 min-h-0 flex flex-col gap-y-4">
             {/* <div className="flex-center-between">
-                <BetterTypography
+                <Typography
                     variant="sm"
                     weight="medium"
                     className="text-nowrap"
                 >
                     Mood history
-                </BetterTypography>
+                </Typography>
 
                 <Dropdown
                     value={currentFilter}
@@ -42,19 +42,19 @@ export default function MoodsHistory() {
             {showChart ? <MoodsChart /> : <HistoryList />}
 
             <div className="mt-auto flex-row-center gap-x-1">
-                <div className="flex-1 rounded-3xl liquid-glass px-4 py-1.5">
-                    <BetterTypography className="text-nowrap" variant="12-12-14-12-14">
+                <div className="flex-1 rounded-3xl glass px-4 py-1.5">
+                    <Typography className="text-nowrap" variant="12-12-14-12-14">
                         You feel{" "}
-                        <BetterTypography
+                        <Typography
                             as="span"
                             variant="12-12-14-12-14"
                             weight="semibold"
                             className={`${moodTextColor(todayMood.mood)} capitalize`}
                         >
                             {todayMood.mood}
-                        </BetterTypography>{" "}
+                        </Typography>{" "}
                         today!!!
-                    </BetterTypography>
+                    </Typography>
                 </div>
 
                 <Score />

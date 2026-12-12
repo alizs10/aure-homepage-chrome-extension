@@ -1,7 +1,7 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Popup from "@/components/ui/Popup";
+import { Typography } from "@aure/ui/typography";
+import { Popup } from "@aure/ui/popup";
 import { ChartNoAxesColumnIcon } from "lucide-react";
-import Button from "../../../ui/Button";
+import { Button } from "@aure/ui/button";
 import { usePetHouse } from "../hooks/usePetHouse";
 
 export default function StatsPopup() {
@@ -22,9 +22,9 @@ export default function StatsPopup() {
                 <Button
                     {...props} // ⚠️ Crucial: spreads Base UI's onClick and aria attributes
                     variant={state.open ? "primary-active" : "ghost"}
-                    size="icon-sm"
+                    size="icon-xs"
                 >
-                    <ChartNoAxesColumnIcon className="size-4" />
+                    <ChartNoAxesColumnIcon className="size-3.5" />
                 </Button>
             )}
             // Optional: tweak positioning or add specific padding/width
@@ -34,12 +34,12 @@ export default function StatsPopup() {
             <ul className="flex flex-col gap-y-2">
                 {stats.map((stat) => (
                     <li key={stat.label} className="flex justify-between items-center">
-                        <BetterTypography variant="xs" className="text-muted-foreground">
+                        <Typography variant="xs" className="text-muted-foreground">
                             {stat.label}
-                        </BetterTypography>
-                        <BetterTypography variant="xs" weight="semibold">
+                        </Typography>
+                        <Typography variant="xs" weight="semibold">
                             {stat.value}
-                        </BetterTypography>
+                        </Typography>
                     </li>
                 ))}
             </ul>

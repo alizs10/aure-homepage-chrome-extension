@@ -1,9 +1,7 @@
-import { useState, type MouseEvent, type SyntheticEvent } from "react";
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
-import TextInput from "@/components/ui/TextInput";
-import ModalHeader from "@/components/ui/modal/ModalHeader";
-import ModalWrapper from "@/components/ui/modal/ModalWrapper";
+import { useState, type SyntheticEvent } from "react";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { SettingModal, SettingPasswordInput } from "@/components/settings/components/shared";
 import {
   reloadAllStoresAfterSync,
   type SyncStrategy,
@@ -11,8 +9,6 @@ import {
   verifyAndSaveSyncPassphrase,
 } from "@/lib/sync";
 import {
-  EyeIcon,
-  EyeOffIcon,
   Loader2,
   LockIcon,
 } from "lucide-react";
@@ -34,7 +30,6 @@ function UnlockSyncModalContent({
   onUnlocked,
 }: Omit<UnlockSyncModalProps, "open">) {
   const [passphrase, setPassphrase] = useState("");
-  const [showPassphrase, setShowPassphrase] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
   const [isUnlocking, setIsUnlocking] = useState(false);
 
@@ -64,96 +59,64 @@ function UnlockSyncModalContent({
     }
   };
 
-  const stopPropagation = (e: MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-  };
-
   return (
-    <ModalWrapper
+    <SettingModal
       open
       onClose={() => {
         if (!isUnlocking) onClose("cancel");
       }}
+      title="Enter Sync Passphrase"
+      className="max-w-md w-full"
     >
-      <div
-        onClick={stopPropagation}
-        className="rounded-3xl liquid-glass p-4 md:p-6 flex flex-col gap-4 w-full max-w-md"
-      >
-        <ModalHeader
-          title="Enter Sync Passphrase"
-          onClose={() => {
-            if (!isUnlocking) onClose("cancel");
-          }}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-y-4">
+        {error && (
+          <Typography variant="xs" className="text-destructive">
+            {error}
+          </Typography>
+        )}
+
+        <SettingPasswordInput
+          id="unlock-sync-passphrase"
+          label="Sync Passphrase"
+          autoComplete="current-password"
+          autoFocus
+          value={passphrase}
+          onChange={(e) => setPassphrase(e.target.value)}
+          placeholder="Enter your encryption passphrase"
         />
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-y-4">
-          {error && (
-            <BetterTypography variant="xs" className="text-destructive">
-              {error}
-            </BetterTypography>
-          )}
-
-          <div className="flex flex-col gap-y-1.5">
-            <BetterTypography variant="xs" weight="medium">
-              Sync Passphrase
-            </BetterTypography>
-            <TextInput
-              type={showPassphrase ? "text" : "password"}
-              autoComplete="current-password"
-              autoFocus
-              value={passphrase}
-              onChange={(e) => setPassphrase(e.target.value)}
-              placeholder="Enter your encryption passphrase"
-              className="pr-10"
-            >
-              <button
-                type="button"
-                onClick={() => setShowPassphrase((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-                aria-label={showPassphrase ? "Hide passphrase" : "Show passphrase"}
-              >
-                {showPassphrase ? (
-                  <EyeOffIcon className="size-4" />
-                ) : (
-                  <EyeIcon className="size-4" />
-                )}
-              </button>
-            </TextInput>
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={isUnlocking}
-              onClick={() => onClose("cancel")}
-            >
-              <BetterTypography variant="xs" weight="medium">
-                Cancel
-              </BetterTypography>
-            </Button>
-            <Button
-              type="submit"
-              variant="primary-active"
-              size="sm"
-              disabled={isUnlocking}
-              leftIcon={
-                isUnlocking ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <LockIcon className="size-3.5" />
-                )
-              }
-            >
-              <BetterTypography variant="xs" weight="medium">
-                {isUnlocking ? "Unlocking..." : "Unlock & Sync"}
-              </BetterTypography>
-            </Button>
-          </div>
-        </form>
-      </div>
-    </ModalWrapper>
+        <div className="flex items-center justify-end gap-2 pt-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={isUnlocking}
+            onClick={() => onClose("cancel")}
+          >
+            <Typography variant="xs" weight="medium">
+              Cancel
+            </Typography>
+          </Button>
+          <Button
+            type="submit"
+            variant="primary-active"
+            size="sm"
+            disabled={isUnlocking}
+            leftIcon={
+              isUnlocking ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <LockIcon className="size-3.5" />
+              )
+            }
+          >
+            <Typography variant="xs" weight="medium">
+              {isUnlocking ? "Unlocking..." : "Unlock & Sync"}
+            </Typography>
+          </Button>
+        </div>
+      </form>
+    </SettingModal>
   );
 }
 

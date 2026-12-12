@@ -1,11 +1,11 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import TextInput from '@/components/ui/TextInput';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { TextInput } from "@aure/ui/text-input";
 import { useSettingsStore } from '@/stores';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 import DataBackup from '../../DataBackup';
 import { userInfoSchema, type UserInfoFormValues } from './validation/user-info-schema';
 
@@ -27,12 +27,11 @@ export default function UserInfoTabDetails() {
     });
 
     async function onSubmit(data: UserInfoFormValues) {
-
-        update({
+        await update({
             name: data.name
-        })
-        toast.success("Your name updated successfully!")
-
+        });
+        reset({ name: data.name });
+        toast.success("Your name updated successfully!");
     }
 
     useEffect(() => {
@@ -43,42 +42,47 @@ export default function UserInfoTabDetails() {
         }
     }, [settings, reset]);
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-fit">
-            <form onSubmit={handleSubmit(onSubmit)} className='col-span-1 lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-4'>
+        <div className="flex flex-col gap-y-8 h-fit">
+            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-y-1.5">
+                <label htmlFor="name">
+                    <Typography variant="sm" weight="medium">
+                        Name
+                    </Typography>
+                </label>
 
-                <div className="col-span-1 flex flex-col gap-y-1">
-                    <label htmlFor="name">
-                        <BetterTypography variant="sm">
-                            Name
-                        </BetterTypography>
-                    </label>
-                    <TextInput
-                        {...register('name')}
-                        placeholder="Your name..."
-                        className=""
-                        error={errors.name?.message} // passes error message to the custom TextInput
-                    />
-                </div>
+                <div className="flex flex-col sm:flex-row sm:items-stretch gap-3">
+                    <div className="flex-1 min-w-0">
+                        <TextInput
+                            id="name"
+                            {...register('name')}
+                            placeholder="Your name..."
+                            aria-invalid={!!errors.name}
+                        />
+                    </div>
 
-                <div className="col-span-2 mt-auto flex justify-end">
                     <Button
                         type="submit"
                         disabled={!isDirty || !isValid || isSubmitting}
                         variant="primary-active"
                         size="md"
+                        className="w-full sm:w-fit shrink-0"
                     >
-                        <BetterTypography variant="sm">
-                            Save Changes
-                        </BetterTypography>
+                        <Typography variant="sm">
+                            Save
+                        </Typography>
                     </Button>
                 </div>
+
+                {errors.name?.message && (
+                    <Typography variant="xs" className="text-destructive">
+                        {errors.name.message}
+                    </Typography>
+                )}
             </form>
 
-            <div className="col-span-1 lg:col-span-2 mt-4 pt-6 ">
+            <div className="border-t border-border/40 pt-6">
                 <DataBackup />
             </div>
-
-
         </div>
     )
 }

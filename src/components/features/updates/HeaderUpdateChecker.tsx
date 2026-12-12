@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { RefreshCwIcon } from "lucide-react";
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import AnimatedHeaderFeature from "@/components/features/AnimatedHeaderFeature";
 import UpdateAvailableModal from "@/components/settings/components/modals/UpdateAvailableModal";
 import { useUpdateChecker } from "@/hooks/useUpdateChecker";
 import { isVersionHigher } from "@/lib/version";
@@ -15,9 +16,11 @@ export default function HeaderUpdateChecker() {
         Boolean(updateInfo) &&
         Boolean(updateInfo?.latestVersion && isVersionHigher(updateInfo.latestVersion, currentVersion));
 
-    if (isUpdateAvailable && updateInfo) {
-        return (
-            <>
+    const canShow = Boolean(isUpdateAvailable && updateInfo);
+
+    return (
+        <>
+            <AnimatedHeaderFeature show={canShow}>
                 <Button
                     variant="ghost"
                     size="xs"
@@ -25,19 +28,19 @@ export default function HeaderUpdateChecker() {
                     onClick={() => setIsModalOpen(true)}
                 >
                     <RefreshCwIcon className="size-3.5 text-success" />
-                    <BetterTypography variant="12" weight="medium" className="text-success">
+                    <Typography variant="12" weight="medium" className="text-success text-nowrap">
                         Update available
-                    </BetterTypography>
+                    </Typography>
                 </Button>
+            </AnimatedHeaderFeature>
+            {canShow && updateInfo && (
                 <UpdateAvailableModal
                     open={isModalOpen}
                     onClose={() => setIsModalOpen(false)}
                     currentVersion={currentVersion}
                     latest={updateInfo}
                 />
-            </>
-        );
-    }
-
-    return null;
+            )}
+        </>
+    );
 }

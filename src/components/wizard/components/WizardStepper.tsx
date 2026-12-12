@@ -1,12 +1,12 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 import { STEPS } from "../constants/steps";
 
 export function WizardStepper({ currentStep }: { currentStep: number }) {
     return (
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full liquid-glass border border-border/40 select-none">
-            <BetterTypography variant="xs" className="text-muted-foreground font-medium whitespace-nowrap">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-border/40 select-none">
+            <Typography variant="xs" className="text-muted-foreground font-medium whitespace-nowrap">
                 Step <span className="text-foreground font-semibold">{currentStep}</span> of {STEPS.length}
-            </BetterTypography>
+            </Typography>
 
             <div className="flex items-center gap-1" aria-hidden="true">
                 {STEPS.map((step) => {

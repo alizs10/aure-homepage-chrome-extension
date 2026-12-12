@@ -1,6 +1,6 @@
 import type { Theme } from "@/types";
 import { Moon, Sun, Monitor } from "lucide-react";
-import Badge from "@/components/ui/Badge";
+import { Badge } from "@aure/ui/badge";
 import {
     BUILTIN_WALLPAPERS,
     DEFAULT_WALLPAPERS,
@@ -89,11 +89,21 @@ export function ChooseTheme({
                 return (
                     <div
                         key={theme.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={isSelected}
+                        aria-label={`${theme.label} theme`}
                         onClick={() => onChange(theme.id)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                onChange(theme.id);
+                            }
+                        }}
                         className={`${
                             isSelected
                                 ? "outline-primary"
-                                : "outline-transparent hover:outline-primary"
+                                : "outline-transparent hover:outline-primary focus-visible:outline-primary"
                         } outline-2 p-1 rounded-[28px] cursor-pointer transition-all`}
                     >
                         <div className="relative group aspect-video rounded-3xl overflow-hidden cursor-pointer border border-border/40 flex items-center justify-center bg-secondary/50">

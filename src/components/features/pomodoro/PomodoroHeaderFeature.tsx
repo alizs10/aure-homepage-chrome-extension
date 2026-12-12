@@ -1,9 +1,10 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import Popup from '@/components/ui/Popup';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { Popup } from "@aure/ui/popup";
+import AnimatedHeaderFeature from '@/components/features/AnimatedHeaderFeature';
 import { usePomodoro } from '@/components/widgets/pomodoro/hooks/usePomodoro';
 import { usePomodoroConfirm } from '@/components/widgets/pomodoro/hooks/usePomodoroConfirm';
 import { startPomodoroRefresh } from '@/components/widgets/pomodoro/store';
@@ -66,10 +67,6 @@ export default function PomodoroHeaderFeature() {
         }
     }, [shouldShow, status]);
 
-    if (!shouldShow) {
-        return null;
-    }
-
     const getDotColor = () => {
         if (status === 'overtime') return 'bg-warning';
         switch (session) {
@@ -103,41 +100,43 @@ export default function PomodoroHeaderFeature() {
 
     return (
         <>
-            <Popup
-                open={popupOpen}
-                side="bottom"
-                align="center"
-                sideOffset={8}
-                onOpenChange={setPopupOpen}
-                trigger={(props) => (
-                    <Button
-                        {...props}
-                        variant="muted"
-                        size="xs"
-                        className="gap-x-1.5"
-                    >
-                        <div
-                            className={`size-1.5 rounded-full transition-colors duration-300 ${getDotColor()} ${status === 'overtime' ? 'animate-pulse' : ''}`}
-                        />
-                        <BetterTypography
-                            variant="12"
-                            weight="semibold"
-                            className={`tabular-nums ${getTextColor()}`}
+            <AnimatedHeaderFeature show={shouldShow}>
+                <Popup
+                    open={popupOpen}
+                    side="bottom"
+                    align="center"
+                    sideOffset={8}
+                    onOpenChange={setPopupOpen}
+                    trigger={(props) => (
+                        <Button
+                            {...props}
+                            variant="muted"
+                            size="xs"
+                            className="gap-x-1.5"
+                            leftIcon={<div
+                                className={`size-1.5 rounded-full transition-colors duration-300 ${getDotColor()} ${status === 'overtime' ? 'animate-pulse' : ''}`}
+                            />}
                         >
-                            {formattedTime}
-                        </BetterTypography>
-                    </Button>
-                )}
-            >
-                <PomodoroHeaderPopup
-                    onGoToPomodoro={handleGoToPomodoro}
-                    onClose={() => setPopupOpen(false)}
-                    onRequestConfirm={(action) => {
-                        setPopupOpen(false);
-                        requestConfirm(action);
-                    }}
-                />
-            </Popup>
+                            <Typography
+                                variant="12"
+                                weight="semibold"
+                                className={`tabular-nums ${getTextColor()}`}
+                            >
+                                {formattedTime}
+                            </Typography>
+                        </Button>
+                    )}
+                >
+                    <PomodoroHeaderPopup
+                        onGoToPomodoro={handleGoToPomodoro}
+                        onClose={() => setPopupOpen(false)}
+                        onRequestConfirm={(action) => {
+                            setPopupOpen(false);
+                            requestConfirm(action);
+                        }}
+                    />
+                </Popup>
+            </AnimatedHeaderFeature>
             {confirmDialog}
         </>
     );

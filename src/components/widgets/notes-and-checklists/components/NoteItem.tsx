@@ -1,5 +1,5 @@
 // components/notes-and-checklists/NoteItem.tsx
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 import ItemFooter from './ItemFooter';
 
 interface NoteItemProps {
@@ -11,10 +11,10 @@ interface NoteItemProps {
 export function NoteItem({ content, date, edited }: NoteItemProps) {
 
     return (
-        <div className="rounded-3xl liquid-glass min-w-1/2 px-4 py-2 flex flex-col gap-y-2">
-            <BetterTypography className="wrap-break-word" variant="sm">
+        <div className="rounded-3xl glass min-w-1/2 px-4 py-2 flex flex-col gap-y-2">
+            <Typography className="wrap-break-word" variant="sm">
                 {content}
-            </BetterTypography>
+            </Typography>
             <ItemFooter date={date} edited={edited} />
         </div>
     );

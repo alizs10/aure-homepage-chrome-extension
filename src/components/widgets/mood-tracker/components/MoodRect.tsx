@@ -1,4 +1,4 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 import { cn } from '@/lib/util';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { useMemo } from 'react';
@@ -46,9 +46,9 @@ export default function MoodRect({ items, label }: MoodRectProps) {
                         )}
                     >
                         {scoreIcon}
-                        <BetterTypography className="text-nowrap" variant="xs">
+                        <Typography className="text-nowrap" variant="xs">
                             {label}, score: {score}/5
-                        </BetterTypography>
+                        </Typography>
                     </Tooltip.Popup>
                 </Tooltip.Positioner>
             </Tooltip.Portal>

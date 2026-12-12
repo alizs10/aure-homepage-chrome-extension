@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react"; // 🌟 Removed useEffect
-import Button from "@/components/ui/Button";
-import ModalHeader from "@/components/ui/modal/ModalHeader";
-import TextInput from "@/components/ui/TextInput";
-import { toast } from '@/stores/useToastStore';
+import { Button } from "@aure/ui/button";
+import { ModalHeader } from "@aure/ui/modal";
+import { TextInput } from "@aure/ui/text-input";
+import { toast } from "@aure/ui/toast";
 import { usePetHouse } from "../hooks/usePetHouse";
 import type { CatColor, DogColor, PetType } from "../types";
-import Modal from "@/components/ui/modal/ModalWrapper";
-import { BetterTypography } from "@/components/common/BetterTypography";
-import ColorPicker, { type ColorOption } from "@/components/ui/ColorPicker";
+import { ModalWrapper as Modal } from "@aure/ui/modal";
+import { Typography } from "@aure/ui/typography";
+import { ColorPicker, type ColorOption } from "@aure/ui/color-picker";
 
 const cat_colors: ColorOption<CatColor>[] = [
     { id: "white", className: "bg-white", label: "White" },
@@ -84,7 +84,7 @@ export default function NewPetModal({ open, onClose }: NewPetModalProps) {
     return (
         // 🌟 Pass handleClose to the Modal wrapper to catch backdrop clicks
         <Modal open={open} onClose={handleClose}>
-            <div className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4">
+            <div className="rounded-3xl glass p-3 md:p-5 flex flex-col gap-4">
                 <ModalHeader title="New Pet" onClose={handleClose} />
 
                 <TextInput
@@ -100,9 +100,9 @@ export default function NewPetModal({ open, onClose }: NewPetModalProps) {
                 />
 
                 <div className="flex flex-col gap-y-2">
-                    <BetterTypography variant="xs" weight="medium">
+                    <Typography variant="xs" weight="medium">
                         Species
-                    </BetterTypography>
+                    </Typography>
 
                     <div className="flex gap-2">
                         <Button
@@ -110,7 +110,7 @@ export default function NewPetModal({ open, onClose }: NewPetModalProps) {
                             variant={type === "cat" ? "primary-active" : "primary"}
                             onClick={() => setType("cat")}
                         >
-                            <BetterTypography variant="sm">Cat</BetterTypography>
+                            <Typography variant="sm">Cat</Typography>
                         </Button>
 
                         <Button
@@ -118,15 +118,15 @@ export default function NewPetModal({ open, onClose }: NewPetModalProps) {
                             variant={type === "dog" ? "primary-active" : "primary"}
                             onClick={() => setType("dog")}
                         >
-                            <BetterTypography variant="sm">Dog</BetterTypography>
+                            <Typography variant="sm">Dog</Typography>
                         </Button>
                     </div>
                 </div>
 
                 <div className="flex flex-col gap-y-2">
-                    <BetterTypography variant="xs" weight="medium">
+                    <Typography variant="xs" weight="medium">
                         Color
-                    </BetterTypography>
+                    </Typography>
 
                     <ColorPicker
                         options={colors}
@@ -142,9 +142,9 @@ export default function NewPetModal({ open, onClose }: NewPetModalProps) {
                     size="sm"
                     className="mt-2"
                 >
-                    <BetterTypography variant="sm" weight="semibold">
+                    <Typography variant="sm" weight="semibold">
                         Make it Born
-                    </BetterTypography>
+                    </Typography>
                 </Button>
             </div>
         </Modal>

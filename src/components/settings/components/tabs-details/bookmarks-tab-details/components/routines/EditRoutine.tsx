@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button';
+import { Button } from "@aure/ui/button";
 import { PenIcon } from 'lucide-react';
 import { useState } from 'react';
 import RoutineModal from './modals/RoutineModal';
@@ -22,6 +22,7 @@ export default function EditRoutine({ routine }: EditRoutineProps) {
                 size='icon-sm'
                 variant='warning'
                 title="Edit routine title"
+                aria-label={`Edit ${routine.title}`}
             >
                 <PenIcon className='size-4' />
             </Button>

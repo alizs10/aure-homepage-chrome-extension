@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 import type { DayBucket } from '../../../helpers/chart';
 import TaskStatItem from './TaskStatItem';
 
@@ -29,9 +29,9 @@ export default function TaskDetailsPanel({ bucket, formatDuration }: TaskDetails
     if (!bucket) {
         return (
             <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none flex-center flex-col py-1.5 rounded-3xl app-shadow app-gradient app-blur divide-y divide-border">
-                <BetterTypography variant="xs">
+                <Typography variant="xs">
                     Hover over the chart to see task details
-                </BetterTypography>
+                </Typography>
             </div>
         );
     }
@@ -39,16 +39,16 @@ export default function TaskDetailsPanel({ bucket, formatDuration }: TaskDetails
     return (
         <div className="flex-1 min-h-0 flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-                <BetterTypography variant="sm" weight="semibold">
+                <Typography variant="sm" weight="semibold">
                     {bucket.label}
-                </BetterTypography>
-                <BetterTypography variant="sm" weight="bold" className="text-primary tabular-nums">
+                </Typography>
+                <Typography variant="sm" weight="bold" className="text-primary tabular-nums">
                     {formatDuration(bucket.totalFocusTime)} total
-                </BetterTypography>
+                </Typography>
             </div>
 
             {taskStats.length > 0 ? (
-                <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none flex flex-col py-1.5 rounded-3xl app-shadow app-gradient app-blur divide-y divide-border">
+                <div className="flex-1 min-h-0 overflow-y-auto scrollbar-none flex flex-col py-1.5 rounded-3xl glass divide-y divide-border/40">
                     {taskStats.map(task => (
                         <TaskStatItem
                             key={task.name}
@@ -60,10 +60,10 @@ export default function TaskDetailsPanel({ bucket, formatDuration }: TaskDetails
                     ))}
                 </div>
             ) : (
-                <div className="flex-1 min-h-0 flex-center flex-col py-1.5 rounded-3xl app-shadow app-gradient app-blur divide-y divide-border">
-                    <BetterTypography variant="xs" className="text-muted-foreground text-center py-6">
+                <div className="flex-1 min-h-0 flex-center flex-col py-1.5 rounded-3xl glass divide-y divide-border/40">
+                    <Typography variant="xs" className="text-muted-foreground text-center py-6">
                         No focus sessions recorded on this day.
-                    </BetterTypography>
+                    </Typography>
                 </div>
             )}
         </div>

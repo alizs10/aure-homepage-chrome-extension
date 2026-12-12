@@ -3,10 +3,10 @@ import { useState, useCallback } from 'react';
 
 import type { Pet } from '../types';
 import { usePetHouse } from '../hooks/usePetHouse';
-import Button from '@/components/ui/Button';
-import { toast } from '@/stores/useToastStore';
-import ConfirmDialog from '@/components/ui/Dialog';
-import ClickToCopy from '@/components/ui/ClickToCopy';
+import { Button } from "@aure/ui/button";
+import { toast } from "@aure/ui/toast";
+import { ConfirmDialog } from "@aure/ui/dialog";
+import { ClickToCopy } from "@aure/ui/click-to-copy";
 
 export default function HardDeletePetDialog({ pet }: { pet: Pet }) {
     const { hardDeleteItem } = usePetHouse();

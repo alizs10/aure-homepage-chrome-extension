@@ -1,7 +1,8 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { isFirefox } from "@/lib/browser";
 import { useSettingsStore } from "@/stores";
-import { wallpaperBlurOptions } from "@/types";
+import { wallpaperBlurOptions, type WallpaperBlur } from "@/types";
+import { SettingOptionGroup } from "../../shared";
 
 export default function WallpaperBlurSection({
     value,
@@ -14,28 +15,20 @@ export default function WallpaperBlurSection({
     const selectedBlur = value !== undefined ? value : (settings?.wallpaper_blur ?? "none");
 
     return (
-        <div className="flex flex-col gap-y-2">
-            <BetterTypography as="h3" variant="md" weight="medium">
-                Wallpaper Blur
-            </BetterTypography>
-
-            <div className="flex flex-wrap gap-1 md:gap-2">
-                {wallpaperBlurOptions.map(({ key, label }) => (
-                    <Button
-                        key={key}
-                        size="sm"
-                        variant={selectedBlur === key ? "primary-active" : "primary"}
-                        onClick={() => {
-                            if (onChange) onChange(key);
-                            else update({ wallpaper_blur: key });
-                        }}
-                    >
-                        <BetterTypography variant="xs" weight="medium">
-                            {label}
-                        </BetterTypography>
-                    </Button>
-                ))}
-            </div>
-        </div>
+        <SettingOptionGroup
+            title="Wallpaper Blur"
+            value={selectedBlur}
+            onChange={(key) => {
+                if (onChange) onChange(key);
+                else update({ wallpaper_blur: key as WallpaperBlur });
+            }}
+            options={wallpaperBlurOptions.map(({ key, label }) => ({ value: key, label }))}
+        >
+            <Typography variant="xs" className="text-muted-foreground">
+                {isFirefox
+                    ? "Blurring the wallpaper directly is smoother on Firefox than heavy UI backdrop blur."
+                    : "Softens detailed wallpapers so widgets and search text stay easy to read."}
+            </Typography>
+        </SettingOptionGroup>
     );
 }

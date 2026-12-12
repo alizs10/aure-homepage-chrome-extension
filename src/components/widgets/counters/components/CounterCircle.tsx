@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
+import { CircularProgressBar } from "@aure/ui/circular-progress-bar";
 import { useCounters } from '../hooks/useCounters';
 import { useTheme } from '@/hooks/useTheme';
 import { accentOptions } from '@/types';
@@ -46,7 +46,6 @@ export default function CounterCircle({ counter, size = 56 }: CounterCircleProps
 
     const strokeWidth = size > 60 ? 6 : 5;
     const radius = (size - strokeWidth) / 2;
-    const circumference = 2 * Math.PI * radius;
 
     let progress = 0;
     if (counter.type === 'count_down') {
@@ -67,83 +66,36 @@ export default function CounterCircle({ counter, size = 56 }: CounterCircleProps
         }
     }
 
-    const offset = circumference - (progress * circumference);
     const accentVar = `var(--accent-${counter.color})`;
 
-    const dashesPath = useMemo(() => {
-        if (progress >= 1) return '';
-
-        const totalTicks = Math.round(circumference / 8);
-        const cx = size / 2;
-        const cy = size / 2;
-        const r1 = radius - strokeWidth / 2;
-        const r2 = radius + strokeWidth / 2;
-
-        const capAngle = (strokeWidth / 2 / circumference) * 360;
-        const tickHalfAngle = (1 / circumference) * 360;
-        const bufferAngle = capAngle + tickHalfAngle;
-
-        const minAngle = progress > 0 ? progress * 360 + bufferAngle : -1;
-        const maxAngle = progress > 0 ? 360 - bufferAngle : 361;
-
-        let d = '';
-        for (let i = 0; i < totalTicks; i++) {
-            const tickAngle = (i / totalTicks) * 360;
-            if (progress <= 0 || (tickAngle > minAngle && tickAngle < maxAngle)) {
-                const rad = tickAngle * (Math.PI / 180);
-                const x1 = (cx + r1 * Math.cos(rad)).toFixed(2);
-                const y1 = (cy + r1 * Math.sin(rad)).toFixed(2);
-                const x2 = (cx + r2 * Math.cos(rad)).toFixed(2);
-                const y2 = (cy + r2 * Math.sin(rad)).toFixed(2);
-                d += `M ${x1} ${y1} L ${x2} ${y2} `;
-            }
-        }
-        return d.trim();
-    }, [size, strokeWidth, radius, circumference, progress]);
+    if (counter.type === 'count_up') {
+        return (
+            <div className="relative flex-center shrink-0" style={{ width: size, height: size }}>
+                <svg width={size} height={size}>
+                    <circle cx={size / 2} cy={size / 2} r={radius} fill={accentVar} />
+                </svg>
+                <div className="absolute inset-0 flex-center" style={{ color: foregroundColor }}>
+                    <Typography variant={textVariant} weight='bold' className="text-current">
+                        {displayDays}
+                    </Typography>
+                </div>
+            </div>
+        );
+    }
 
     return (
-        <div className="relative flex-center shrink-0" style={{ width: size, height: size }}>
-            {counter.type === 'count_up' ? (
-                <>
-                    <svg width={size} height={size}>
-                        <circle cx={size / 2} cy={size / 2} r={radius} fill={accentVar} />
-                    </svg>
-                    <div className="absolute inset-0 flex-center" style={{ color: foregroundColor }}>
-                        <BetterTypography variant={textVariant} weight='bold' className="text-current">
-                            {displayDays}
-                        </BetterTypography>
-                    </div>
-                </>
-            ) : (
-                <>
-                    <svg width={size} height={size} className="transform -rotate-90">
-                        {dashesPath && (
-                            <path
-                                d={dashesPath}
-                                stroke="currentColor"
-                                strokeWidth={2}
-                                strokeLinecap="butt"
-                                className="text-secondary-foreground/50"
-                            />
-                        )}
-                        {progress > 0 && (
-                            <circle
-                                cx={size / 2} cy={size / 2} r={radius} fill="transparent"
-                                stroke={accentVar} strokeWidth={strokeWidth}
-                                strokeDasharray={circumference}
-                                strokeDashoffset={offset}
-                                strokeLinecap="round"
-                                className="transition-all duration-500"
-                            />
-                        )}
-                    </svg>
-                    <div className="absolute inset-0 flex-center flex-col">
-                        <BetterTypography variant={textVariant} weight='bold' className={`text-[var(--accent-${counter.color})]`}>
-                            {displayDays}
-                        </BetterTypography>
-                    </div>
-                </>
-            )}
-        </div>
+        <CircularProgressBar
+            value={progress}
+            total={1}
+            size={size}
+            strokeWidth={strokeWidth}
+            fillColor={accentVar}
+            showTrack
+            trackDashed
+        >
+            <Typography variant={textVariant} weight='bold' className={`text-[var(--accent-${counter.color})]`}>
+                {displayDays}
+            </Typography>
+        </CircularProgressBar>
     );
 }

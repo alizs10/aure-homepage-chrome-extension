@@ -1,7 +1,6 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
 import { useSettingsStore } from "@/stores";
-import { wallpaperBrightnessOptions } from "@/types";
+import { wallpaperBrightnessOptions, type WallpaperBrightness } from "@/types";
+import { SettingOptionGroup } from "../../shared";
 
 export default function WallpaperBrightnessSection({
     value,
@@ -14,28 +13,14 @@ export default function WallpaperBrightnessSection({
     const selectedBrightness = value !== undefined ? value : (settings?.wallpaper_brightness ?? "100");
 
     return (
-        <div className="flex flex-col gap-y-2">
-            <BetterTypography as="h3" variant="md" weight="medium">
-                Wallpaper Brightness
-            </BetterTypography>
-
-            <div className="flex flex-wrap gap-1 md:gap-2">
-                {wallpaperBrightnessOptions.map(({ key, label }) => (
-                    <Button
-                        key={key}
-                        size="sm"
-                        variant={selectedBrightness === key ? "primary-active" : "primary"}
-                        onClick={() => {
-                            if (onChange) onChange(key);
-                            else update({ wallpaper_brightness: key });
-                        }}
-                    >
-                        <BetterTypography variant="xs" weight="medium">
-                            {label}
-                        </BetterTypography>
-                    </Button>
-                ))}
-            </div>
-        </div>
+        <SettingOptionGroup
+            title="Wallpaper Brightness"
+            value={selectedBrightness}
+            onChange={(key) => {
+                if (onChange) onChange(key);
+                else update({ wallpaper_brightness: key as WallpaperBrightness });
+            }}
+            options={wallpaperBrightnessOptions.map(({ key, label }) => ({ value: key, label }))}
+        />
     );
 }

@@ -1,6 +1,7 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import Dropdown from '@/components/ui/Dropdown';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { Dropdown } from "@aure/ui/dropdown";
+import { Tabs, TabsList, TabsTab } from "@aure/ui/tabs";
 import { ArrowUpDownIcon, PlusIcon } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { useProgresses } from '../hooks/useProgresses';
@@ -9,7 +10,7 @@ import ProgressItem from './ProgressItem';
 import ProgressModal from '../modals/ProgressModal';
 import ProgressDetailModal from '../modals/ProgressDetailModal';
 import { progressFilters, progressSortOptions } from '../constants/filters';
-import type { Progress, ProgressSort } from '../types';
+import type { Progress, ProgressFilter, ProgressSort } from '../types';
 
 export default function ProgressesContent() {
     const {
@@ -62,12 +63,13 @@ export default function ProgressesContent() {
     ], [labels]);
 
     return (
-        <div className="relative h-full w-full rounded-3xl liquid-glass flex flex-col gap-y-4 p-5">
+        <div className="relative z-0 h-full w-full rounded-3xl flex flex-col gap-y-4 p-5">
+            <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
             <div className="flex flex-col gap-y-3">
                 <div className="flex-center-between">
-                    <BetterTypography className='capitalize text-nowrap' variant='14-16-20' weight='semibold' as="h3">
+                    <Typography className='capitalize text-nowrap' variant='14-16-20' weight='semibold' as="h3">
                         Progresses
-                    </BetterTypography>
+                    </Typography>
                     <Button size='icon-sm' variant='primary' onClick={handleAdd}>
                         <PlusIcon className='size-4' />
                     </Button>
@@ -83,38 +85,46 @@ export default function ProgressesContent() {
                         align='start'
                     />
 
-                    <div className="flex-row-center gap-x-1 h-full">
-                        {/* Status Filter Tabs */}
-                        <div className="rounded-3xl liquid-glass flex-row-center p-0.5 gap-x-0.5">
+                    {/* Status Filter Tabs & Sort */}
+                    <Tabs<ProgressFilter>
+                        value={filter}
+                        onValueChange={onFilterChange}
+                        size="sm"
+                        className="w-fit"
+                    >
+                        <TabsList
+                            rightAction={
+                                <Dropdown<ProgressSort>
+                                    value={sortBy}
+                                    options={progressSortOptions}
+                                    onValueChange={onSortChange}
+                                    triggerVariant="ghost"
+                                    triggerClassName="[--button-height:var(--aure-button-height-xs)] [--edge-icon:var(--aure-button-icon-edge-xs)] [--button-icon-size:var(--aure-button-icon-size-xs)]"
+                                    hideLabel
+                                    icon={<ArrowUpDownIcon className="size-3.5" />}
+                                    align="end"
+                                />
+                            }
+                        >
                             {progressFilters.map((f) => (
-                                <Button
+                                <TabsTab
                                     key={f.value}
-                                    size='icon-sm'
-                                    variant={filter === f.value ? 'primary-active' : 'ghost'}
-                                    onClick={() => onFilterChange(f.value)}
+                                    value={f.value}
+                                    iconOnly={Boolean(f.icon)}
+                                    title={f.label}
+                                    aria-label={f.label}
                                 >
                                     {f.icon ? (
                                         f.icon
                                     ) : (
-                                        <BetterTypography variant='xxs' weight='medium'>
+                                        <Typography variant='xxs' weight='medium'>
                                             {f.label}
-                                        </BetterTypography>
+                                        </Typography>
                                     )}
-                                </Button>
+                                </TabsTab>
                             ))}
-                        </div>
-
-                        {/* 🌟 Sorting Dropdown */}
-                        <Dropdown<ProgressSort>
-                            value={sortBy}
-                            options={progressSortOptions}
-                            onValueChange={onSortChange}
-                            triggerVariant="ghost"
-                            hideLabel
-                            icon={<ArrowUpDownIcon className="size-4" />}
-                            align="end"
-                        />
-                    </div>
+                        </TabsList>
+                    </Tabs>
                 </div>
             </div>
 
@@ -122,15 +132,15 @@ export default function ProgressesContent() {
                 <div className="flex-1 min-h-0 flex-center">Loading...</div>
             ) : data.length === 0 ? (
                 <div className="flex-1 min-h-0 flex-center flex-col gap-y-2">
-                    <BetterTypography variant="sm" className="text-muted-foreground">
+                    <Typography variant="sm" className="text-muted-foreground">
                         No progresses found.
-                    </BetterTypography>
-                    <BetterTypography variant="xs" className="text-muted-foreground">
+                    </Typography>
+                    <Typography variant="xs" className="text-muted-foreground">
                         Click + to add one.
-                    </BetterTypography>
+                    </Typography>
                 </div>
             ) : (
-                <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide flex flex-col gap-y-3">
+                <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide flex flex-col gap-y-3 px-4 -mx-4 py-3 -my-3">
                     {data.map((progress) => (
                         <ProgressItem
                             key={progress.id}

@@ -1,4 +1,4 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 
 interface TaskStatItemProps {
     name: string;
@@ -10,16 +10,16 @@ interface TaskStatItemProps {
 export default function TaskStatItem({ name, sessions, time, formatDuration }: TaskStatItemProps) {
     return (
         <div className="flex items-center justify-between px-3 py-1.5">
-            <BetterTypography variant="sm" weight="medium" className="truncate">
+            <Typography variant="sm" weight="medium" className="truncate">
                 {name}
-            </BetterTypography>
+            </Typography>
             <div className="flex items-center gap-2 shrink-0">
-                <BetterTypography variant="xs" className="text-muted-foreground tabular-nums">
+                <Typography variant="xs" className="text-muted-foreground tabular-nums">
                     {sessions}x
-                </BetterTypography>
-                <BetterTypography variant="sm" weight="semibold" className="text-primary tabular-nums">
+                </Typography>
+                <Typography variant="sm" weight="semibold" className="text-primary tabular-nums">
                     {formatDuration(time)}
-                </BetterTypography>
+                </Typography>
             </div>
         </div>
     );

@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion'
 import { TargetIcon, ClockIcon, CalendarIcon, TrendingUpIcon } from 'lucide-react'
 
-import { BetterTypography } from '@/components/common/BetterTypography'
-import ModalHeader from '@/components/ui/modal/ModalHeader'
-import ModalWrapper from '@/components/ui/modal/ModalWrapper'
+import { Typography } from "@aure/ui/typography";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
 
 interface PomodoroStats {
     totalSessions: number
@@ -38,13 +38,13 @@ const StatCard = ({
     >
         <div className="flex items-center gap-2 text-muted-foreground">
             <Icon className={`size-4 ${colorClass}`} />
-            <BetterTypography variant="xs" weight="medium">
+            <Typography variant="xs" weight="medium">
                 {label}
-            </BetterTypography>
+            </Typography>
         </div>
-        <BetterTypography variant="lg" weight="bold" className="text-foreground">
+        <Typography variant="lg" weight="bold" className="text-foreground">
             {value}
-        </BetterTypography>
+        </Typography>
     </motion.div>
 )
 
@@ -92,9 +92,9 @@ export default function PomodoroStatsPopup({
                     </div>
                 )}
 
-                <BetterTypography variant="xs" className="pt-2 text-center text-muted-foreground">
+                <Typography variant="xs" className="pt-2 text-center text-muted-foreground">
                     Statistics are calculated from completed focus sessions only.
-                </BetterTypography>
+                </Typography>
             </div>
         </ModalWrapper>
     )

@@ -1,7 +1,8 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { isFirefox } from "@/lib/browser";
 import { useSettingsStore } from "@/stores";
 import { blurOptions, type BlurSize } from "@/types";
+import { SettingOptionGroup } from "../../shared";
 
 export default function BlurSection({
     value,
@@ -14,24 +15,20 @@ export default function BlurSection({
     const selectedBlur = value !== undefined ? value : (settings?.blur ?? 'md');
 
     return (
-        <div className="flex flex-col gap-y-2">
-            <BetterTypography as="h3" variant="md" weight="medium">UI Blur</BetterTypography>
-
-            <div className="flex flex-wrap gap-1 md:gap-2">
-                {blurOptions.map(({ key, label }) => (
-                    <Button
-                        key={key}
-                        size="sm"
-                        variant={selectedBlur === key ? "primary-active" : "primary"}
-                        onClick={() => {
-                            if (onChange) onChange(key);
-                            else update({ blur: key });
-                        }}
-                    >
-                        <BetterTypography variant="xs" weight="medium">{label}</BetterTypography>
-                    </Button>
-                ))}
-            </div>
-        </div>
+        <SettingOptionGroup
+            title="UI Blur"
+            value={selectedBlur}
+            onChange={(key) => {
+                if (onChange) onChange(key);
+                else update({ blur: key });
+            }}
+            options={blurOptions.map(({ key, label }) => ({ value: key, label }))}
+        >
+            <Typography variant="xs" className="text-muted-foreground">
+                {isFirefox
+                    ? "Firefox may render heavy backdrop blur slower on large surfaces; None or XS is recommended."
+                    : "Higher blur softens busy wallpapers behind cards at a slight GPU cost."}
+            </Typography>
+        </SettingOptionGroup>
     );
 }

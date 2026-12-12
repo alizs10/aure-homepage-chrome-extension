@@ -1,8 +1,10 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { Tabs, TabsList, TabsTab } from "@aure/ui/tabs";
 import { PlusIcon } from 'lucide-react';
 import { useCounters } from '../hooks/useCounters';
 import { counterFilters } from '../constants/filters';
+import type { CounterFilter } from '../types';
 
 interface HeaderProps {
     onAdd: () => void;
@@ -13,35 +15,42 @@ export default function Header({ onAdd }: HeaderProps) {
 
     return (
         <div className="flex-center-between">
-            <BetterTypography className='capitalize text-nowrap' variant='14-16-20' weight='semibold' as="h3">
+            <Typography className='capitalize text-nowrap' variant='14-16-20' weight='semibold' as="h3">
                 Counters
-            </BetterTypography>
+            </Typography>
 
-            <div className="flex-row-center gap-x-1 h-9">
-                <div className="rounded-3xl liquid-glass flex-row-center p-0.5 gap-x-0.5">
-                    {counterFilters.map((f) => (
-                        <Button
-                            key={f.value}
-                            size='icon-sm'
-                            variant={filter === f.value ? 'primary-active' : 'ghost'}
-                            onClick={() => onFilterChange(f.value)}
-                        >
-                            {f?.icon ? (
-                                <div className="flex-center gap-x-1">
-                                    {f.icon}
-                                </div>
-                            ) : (
-                                <BetterTypography variant='xxs' weight='medium'>
-                                    {f.label}
-                                </BetterTypography>
-                            )}
+            <Tabs<CounterFilter>
+                value={filter}
+                onValueChange={onFilterChange}
+                size="sm"
+                className="w-fit"
+            >
+                <TabsList
+                    rightAction={
+                        <Button size='icon-xs' variant='primary' onClick={onAdd} title="Add counter" aria-label="Add counter">
+                            <PlusIcon className='size-3.5' />
                         </Button>
+                    }
+                >
+                    {counterFilters.map((f) => (
+                        <TabsTab
+                            key={f.value}
+                            value={f.value}
+                            iconOnly={Boolean(f.icon)}
+                            title={f.label}
+                            aria-label={f.label}
+                        >
+                            {f.icon ? (
+                                f.icon
+                            ) : (
+                                <Typography variant='xxs' weight='medium'>
+                                    {f.label}
+                                </Typography>
+                            )}
+                        </TabsTab>
                     ))}
-                </div>
-                <Button size='icon-sm' className='h-full' variant='primary' onClick={onAdd}>
-                    <PlusIcon className='size-4' />
-                </Button>
-            </div>
+                </TabsList>
+            </Tabs>
         </div>
     );
 }

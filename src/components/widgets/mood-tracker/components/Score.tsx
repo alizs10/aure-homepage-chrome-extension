@@ -1,4 +1,4 @@
-import { BetterTypography } from '@/components/common/BetterTypography'
+import { Typography } from "@aure/ui/typography";
 import { useMoodTracker } from '../hooks/useMoodTracker'
 
 export default function Score() {
@@ -7,10 +7,10 @@ export default function Score() {
 
 
     return (
-        <div className="rounded-3xl liquid-glass px-4 py-1.5 text-nowrap">
-            <BetterTypography variant="12-12-14-12-14">
+        <div className="rounded-3xl glass px-4 py-1.5 text-nowrap">
+            <Typography variant="12-12-14-12-14">
                 Score: {score}/5
-            </BetterTypography>
+            </Typography>
         </div>
     )
 }

@@ -19,12 +19,12 @@ import { WizardContent } from "@/components/wizard/WizardContent";
 import { WizardNavigation } from "@/components/wizard/components/WizardNavigation";
 import { WizardWelcome } from "@/components/wizard/components/WizardWelcome";
 import { STEPS } from "@/components/wizard/constants/steps";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
 import { DEFAULT_WIDGET_LAYOUT } from "@/constants/widget-weights";
 import { isFirefox } from "@/lib/browser";
 import { seedDefaultFolders, useFoldersStore } from "@/features/bookmarks";
 import { CURRENT_SCHEMA_VERSION } from "@/lib/migrations";
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 
 export default function Wizard() {
   const save = useSettingsStore((s) => s.save);
@@ -194,9 +194,10 @@ export default function Wizard() {
     <div className="relative z-10 w-full flex-1 min-h-0 flex flex-col items-center justify-center p-3 sm:p-6 lg:p-8">
       {/* 🌟 Single Unified Glass Card with Locked Height */}
       <section
-        className="w-full max-w-6xl h-full max-h-[88vh] rounded-3xl liquid-glass flex flex-col relative"
+        className="w-full max-w-6xl h-full max-h-[88vh] rounded-3xl flex flex-col relative z-0"
         aria-label="Setup Wizard"
       >
+        <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
         {viewMode === "welcome" ? (
           /* Welcome / Choice View */
           <WizardWelcome onStartNew={() => setViewMode("wizard")} />
@@ -205,12 +206,12 @@ export default function Wizard() {
           <>
             {/* 🌟 Card Header */}
             <header className="sticky top-0 flex-none flex flex-col gap-y-0.5 p-5 sm:p-7">
-              <BetterTypography variant="md" weight="bold">
+              <Typography variant="md" weight="bold">
                 {activeStepMeta.title}
-              </BetterTypography>
-              <BetterTypography variant="xs" className="text-muted-foreground">
+              </Typography>
+              <Typography variant="xs" className="text-muted-foreground">
                 {activeStepMeta.description}
-              </BetterTypography>
+              </Typography>
             </header>
 
             {/* 🌟 Card Body (Scrollable, full-width content area) */}

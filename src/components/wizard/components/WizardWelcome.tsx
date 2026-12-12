@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
 import DataBackup from "@/components/settings/components/DataBackup";
 import UnlockSyncModal from "@/components/sync/UnlockSyncModal";
 import {
@@ -9,7 +9,7 @@ import {
   isEncryptedSyncError,
 } from "@/lib/sync";
 import { useSettingsStore } from "@/stores";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
 import {
   ArrowRightIcon,
   CloudIcon,
@@ -65,13 +65,13 @@ export function WizardWelcome({ onStartNew }: WizardWelcomeProps) {
           alt="Aure Homepage"
           className="size-12 rounded-2xl mb-1 shadow-xs"
         />
-        <BetterTypography variant="xl" weight="bold">
+        <Typography variant="xl" weight="bold">
           Welcome to Aure Homepage
-        </BetterTypography>
-        <BetterTypography variant="sm" className="text-muted-foreground">
+        </Typography>
+        <Typography variant="sm" className="text-muted-foreground">
           Your personal, fast, and completely private new tab dashboard. Restore
           an existing workspace or start fresh.
-        </BetterTypography>
+        </Typography>
       </div>
 
       {/* Choice Boxes: Google Drive & Backup */}
@@ -82,22 +82,22 @@ export function WizardWelcome({ onStartNew }: WizardWelcomeProps) {
       >
         {/* Box 1: Sync from Google Drive */}
         {hasGoogleClientId && (
-          <div className="p-6 rounded-3xl liquid-glass border border-border/40 flex flex-col justify-between gap-y-6 h-full">
+          <div className="p-6 rounded-3xl glass border border-border/40 flex flex-col justify-between gap-y-6 h-full">
             <div className="flex flex-col gap-y-3">
               <div className="size-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
                 <CloudIcon className="size-5" />
               </div>
               <div className="flex flex-col gap-y-1">
-                <BetterTypography variant="md" weight="semibold">
+                <Typography variant="md" weight="semibold">
                   Sync from Google Drive
-                </BetterTypography>
-                <BetterTypography
+                </Typography>
+                <Typography
                   variant="xs"
                   className="text-muted-foreground leading-relaxed"
                 >
                   Already using Aure on another computer? Sign in with Google to
                   restore and keep your setup synced across devices.
-                </BetterTypography>
+                </Typography>
               </div>
             </div>
 
@@ -115,31 +115,31 @@ export function WizardWelcome({ onStartNew }: WizardWelcomeProps) {
               }
               className="w-full mt-auto"
             >
-              <BetterTypography variant="sm" weight="medium" className="text-nowrap">
+              <Typography variant="sm" weight="medium" className="text-nowrap">
                 {isSyncing ? "Connecting..." : "Continue with Google Drive"}
-              </BetterTypography>
+              </Typography>
             </Button>
           </div>
         )}
 
         {/* Box 2: Restore from Backup */}
-        <div className="p-6 rounded-3xl liquid-glass border border-border/40 flex flex-col justify-between gap-y-6 h-full">
+        <div className="p-6 rounded-3xl glass border border-border/40 flex flex-col justify-between gap-y-6 h-full">
           <div className="flex flex-col gap-y-3">
             <div className="size-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
               <UploadIcon className="size-5" />
             </div>
             <div className="flex flex-col gap-y-1">
-              <BetterTypography variant="md" weight="semibold">
+              <Typography variant="md" weight="semibold">
                 Restore from Backup
-              </BetterTypography>
-              <BetterTypography
+              </Typography>
+              <Typography
                 variant="xs"
                 className="text-muted-foreground leading-relaxed"
               >
                 Import an existing Aure Homepage backup file (.json) to
                 instantly restore all your bookmarks, notes, widgets, and
                 settings.
-              </BetterTypography>
+              </Typography>
             </div>
           </div>
 
@@ -163,9 +163,9 @@ export function WizardWelcome({ onStartNew }: WizardWelcomeProps) {
         rightIcon={<ArrowRightIcon className="size-4" />}
         className="text-muted-foreground hover:text-foreground"
       >
-        <BetterTypography variant="sm" weight="medium">
+        <Typography variant="sm" weight="medium">
           or create a new profile
-        </BetterTypography>
+        </Typography>
       </Button>
 
       <UnlockSyncModal

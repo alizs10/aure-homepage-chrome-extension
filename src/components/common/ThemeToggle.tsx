@@ -1,9 +1,9 @@
 import { Moon, Sun } from "lucide-react";
-import Button from "../ui/Button";
+import { Button } from "@aure/ui/button";
 import { useSettingsStore } from "@/stores";
 import { motion, AnimatePresence } from "framer-motion";
 import { triggerThemeTransition } from "@/lib/theme-transition";
-import Skeleton from "../ui/Skeleton";
+import { Skeleton } from "@aure/ui/skeleton";
 
 export default function ThemeToggle() {
     const theme = useSettingsStore((s) => s.settings?.theme);

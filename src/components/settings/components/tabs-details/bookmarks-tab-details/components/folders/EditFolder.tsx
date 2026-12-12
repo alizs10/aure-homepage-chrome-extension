@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button'
+import { Button } from "@aure/ui/button";
 import { PenIcon } from 'lucide-react'
 import { useState } from 'react'
 import FolderModal from './modals/FolderModal'
@@ -21,6 +21,8 @@ export default function EditFolder({ folder }: EditFolderProps) {
                 onClick={toggle}
                 size='icon-sm'
                 variant='warning'
+                aria-label={`Edit ${folder.title}`}
+                title="Edit folder"
             >
                 <PenIcon className='size-4' />
             </Button>

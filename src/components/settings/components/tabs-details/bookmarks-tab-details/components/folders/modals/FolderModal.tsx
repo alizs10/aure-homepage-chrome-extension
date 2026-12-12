@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import ModalHeader from '@/components/ui/modal/ModalHeader';
-import ModalWrapper from '@/components/ui/modal/ModalWrapper';
-import TextInput from '@/components/ui/TextInput';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { TextInput } from "@aure/ui/text-input";
+import { SettingModal } from "../../../../../shared";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 import { useFolders } from '../hooks/useFolders';
 import { folderSchema, type FolderFormValues } from '../validation/folder-schema';
 import type { Website } from '../../../types';
@@ -71,15 +70,11 @@ export default function FolderModal({ open, onClose, folder_id, init_value }: Fo
     };
 
     return (
-        <ModalWrapper open={open} onClose={onClose}>
-            <div
-                className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[80vh] overflow-y-scroll scrollbar-none"
-            >
-                <ModalHeader
-                    title={`${editing ? 'Update' : 'Add'} Folder`}
-                    onClose={onClose}
-                />
-
+        <SettingModal
+            open={open}
+            onClose={onClose}
+            title={`${editing ? 'Update' : 'Add'} Folder`}
+        >
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                     <TextInput
                         {...register('title')}
@@ -101,12 +96,11 @@ export default function FolderModal({ open, onClose, folder_id, init_value }: Fo
                         variant="primary-active"
                         size="sm"
                     >
-                        <BetterTypography variant="sm">
+                        <Typography variant="sm">
                             {editing ? "Save" : "Add Folder"}
-                        </BetterTypography>
+                        </Typography>
                     </Button>
                 </form>
-            </div>
-        </ModalWrapper>
+        </SettingModal>
     );
 }

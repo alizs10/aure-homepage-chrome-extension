@@ -1,4 +1,4 @@
-import { BetterTypography } from '@/components/common/BetterTypography'
+import { Typography } from "@aure/ui/typography";
 import { usePetHouse } from '../hooks/usePetHouse'
 import PetWithCell from './PetWithCell'
 
@@ -13,9 +13,9 @@ export default function PetsCells() {
         return (
             <div className="flex-1 min-h-0 flex-center">
 
-                <BetterTypography variant="sm">
+                <Typography variant="sm">
                     Make born your first pet
-                </BetterTypography>
+                </Typography>
 
             </div>
         )

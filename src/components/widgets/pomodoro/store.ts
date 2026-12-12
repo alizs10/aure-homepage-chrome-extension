@@ -6,8 +6,23 @@ import { PomodoroRepository } from './db/db';
 import { PomodoroActiveStateRepository } from './db/activeState';
 import { PomodoroTasksRepository } from './db/tasks';
 import { calculateRemaining, calculateOvertime, processElapsedTime, getDurationMs, getNextSession, MAX_OVERTIME_MS } from './timer';
-import type { SavedPomodoroState, PomodoroSettings, PomodoroTask, PomodoroView, PomodoroSession } from './types';
+import type { SavedPomodoroState, PomodoroSettings, PomodoroTask, PomodoroView, PomodoroSession, PomodoroHistoryEntry } from './types';
 import { DEFAULT_POMODORO_SETTINGS } from './types';
+
+const MIN_SAVED_SESSION_DURATION_MS = 60 * 1000;
+
+/**
+ * Persists a completed or early-ended pomodoro session if it lasted at least 60 seconds.
+ */
+async function recordSessionHistory(entry: Omit<PomodoroHistoryEntry, 'id'>) {
+    if (entry.duration < MIN_SAVED_SESSION_DURATION_MS) return;
+
+    await PomodoroRepository.addHistory(entry);
+
+    if (entry.type === 'focus' && entry.taskId) {
+        await PomodoroTasksRepository.incrementStats(entry.taskId, entry.duration);
+    }
+}
 
 // 🌟 Cross-Tab Sync Setup
 const TAB_ID = crypto.randomUUID();
@@ -334,13 +349,14 @@ export const usePomodoroStore = create<PomodoroState>((set, get) => ({
         const { newState, completedHistory } = processElapsedTime(safeSaved);
 
         for (const entry of completedHistory) {
-            await PomodoroRepository.addHistory({
-                type: entry.type, startedAt: entry.startedAt, completedAt: entry.completedAt,
-                duration: entry.duration, taskId: newState.currentTaskId, taskName: newState.currentTaskName,
+            await recordSessionHistory({
+                type: entry.type,
+                startedAt: entry.startedAt,
+                completedAt: entry.completedAt,
+                duration: entry.duration,
+                taskId: newState.currentTaskId,
+                taskName: newState.currentTaskName,
             });
-            if (entry.type === 'focus' && newState.currentTaskId) {
-                await PomodoroTasksRepository.incrementStats(newState.currentTaskId, entry.duration);
-            }
         }
 
         await PomodoroActiveStateRepository.save(newState);
@@ -494,7 +510,7 @@ export const usePomodoroStore = create<PomodoroState>((set, get) => ({
         const overtimeMs = calculateOvertime(state);
         const totalDuration = state.duration + overtimeMs;
 
-        await PomodoroRepository.addHistory({
+        await recordSessionHistory({
             type: state.session,
             startedAt: state.startedAt!,
             completedAt: state.startedAt! + totalDuration,
@@ -502,10 +518,6 @@ export const usePomodoroStore = create<PomodoroState>((set, get) => ({
             taskId: state.currentTaskId,
             taskName: state.currentTaskName,
         });
-
-        if (state.session === 'focus' && state.currentTaskId) {
-            await PomodoroTasksRepository.incrementStats(state.currentTaskId, totalDuration);
-        }
 
         await transitionToNextSession();
     },
@@ -515,7 +527,7 @@ export const usePomodoroStore = create<PomodoroState>((set, get) => ({
         const state = get();
         if (state.status !== 'overtime') return;
 
-        await PomodoroRepository.addHistory({
+        await recordSessionHistory({
             type: state.session,
             startedAt: state.startedAt!,
             completedAt: Date.now(),
@@ -523,10 +535,6 @@ export const usePomodoroStore = create<PomodoroState>((set, get) => ({
             taskId: state.currentTaskId,
             taskName: state.currentTaskName,
         });
-
-        if (state.session === 'focus' && state.currentTaskId) {
-            await PomodoroTasksRepository.incrementStats(state.currentTaskId, state.duration);
-        }
 
         await transitionToNextSession();
     },
@@ -538,20 +546,14 @@ export const usePomodoroStore = create<PomodoroState>((set, get) => ({
 
         const elapsed = state.duration - calculateRemaining(state);
 
-        if (elapsed >= 1000) {
-            await PomodoroRepository.addHistory({
-                type: state.session,
-                startedAt: Date.now() - elapsed,
-                completedAt: Date.now(),
-                duration: elapsed,
-                taskId: state.currentTaskId,
-                taskName: state.currentTaskName,
-            });
-
-            if (state.session === 'focus' && state.currentTaskId) {
-                await PomodoroTasksRepository.incrementStats(state.currentTaskId, elapsed);
-            }
-        }
+        await recordSessionHistory({
+            type: state.session,
+            startedAt: Date.now() - elapsed,
+            completedAt: Date.now(),
+            duration: elapsed,
+            taskId: state.currentTaskId,
+            taskName: state.currentTaskName,
+        });
 
         await transitionToNextSession();
     },

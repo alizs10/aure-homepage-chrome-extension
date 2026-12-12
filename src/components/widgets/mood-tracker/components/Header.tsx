@@ -1,6 +1,6 @@
-import { BetterTypography } from '@/components/common/BetterTypography'
-import Button from '@/components/ui/Button'
-import Dropdown from '@/components/ui/Dropdown'
+import { Typography } from "@aure/ui/typography";
+import { Dropdown } from "@aure/ui/dropdown";
+import { Tabs, TabsList, TabsTab } from "@aure/ui/tabs";
 import { ChartLineIcon, FilterIcon, Grid2X2Icon } from 'lucide-react'
 import { useMoodTracker } from '../hooks/useMoodTracker'
 import { filters } from '../types'
@@ -12,39 +12,40 @@ export default function Header() {
 
     return (
         <div className="flex-center-between">
-            <BetterTypography className='capitalize text-nowrap' variant='14-16-20' weight='semibold' as="h3">
+            <Typography className='capitalize text-nowrap' variant='14-16-20' weight='semibold' as="h3">
                 Mood Tracker
-            </BetterTypography>
+            </Typography>
 
 
-            <div className="flex-row-center gap-x-1 h-9">
-                <div className="rounded-3xl liquid-glass flex-row-center p-0.5 gap-x-0.5">
-                    <Button size='icon-sm'
-                        className=''
-                        variant={!showChart ? 'primary-active' : 'ghost'}
-                        onClick={() => setShowChart(false)}
-                    >
+            <Tabs<"grid" | "chart">
+                value={showChart ? "chart" : "grid"}
+                onValueChange={(value) => setShowChart(value === "chart")}
+                size="sm"
+                className="w-fit"
+            >
+                <TabsList
+                    rightAction={
+                        <Dropdown
+                            hideLabel
+                            icon={<FilterIcon className='size-3.5' />}
+                            value={currentFilter}
+                            options={filters}
+                            onValueChange={(newValue) => {
+                                onFilterChange(newValue);
+                            }}
+                            triggerVariant='ghost'
+                            triggerClassName="[--button-height:var(--aure-button-height-xs)] [--edge-icon:var(--aure-button-icon-edge-xs)] [--button-icon-size:var(--aure-button-icon-size-xs)]"
+                        />
+                    }
+                >
+                    <TabsTab value="grid" iconOnly title="Grid view" aria-label="Grid view">
                         <Grid2X2Icon className='size-3.5' />
-                    </Button>
-                    <Button size='icon-sm'
-                        className=''
-                        variant={showChart ? 'primary-active' : 'ghost'}
-                        onClick={() => setShowChart(true)}
-                    >
+                    </TabsTab>
+                    <TabsTab value="chart" iconOnly title="Chart view" aria-label="Chart view">
                         <ChartLineIcon className='size-3.5' />
-                    </Button>
-                </div>
-                <Dropdown
-                    hideLabel
-                    icon={<FilterIcon className='size-4' />}
-                    value={currentFilter}
-                    options={filters}
-                    onValueChange={(newValue) => {
-                        onFilterChange(newValue);
-                    }}
-                    triggerVariant='ghost'
-                />
-            </div>
+                    </TabsTab>
+                </TabsList>
+            </Tabs>
 
         </div>
     )

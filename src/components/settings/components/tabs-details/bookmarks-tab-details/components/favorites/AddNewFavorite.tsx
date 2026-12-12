@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button'
+import { Button } from "@aure/ui/button";
 import { StarPlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import FavoriteModal from './modals/FavoriteModal'

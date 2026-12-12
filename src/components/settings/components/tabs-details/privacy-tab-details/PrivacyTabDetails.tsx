@@ -1,17 +1,18 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 import { fetchIpInfo } from "@/components/features/network-status/ip.service";
-import Toggle from "@/components/ui/Toggle";
 import { useHostPermissions } from "@/lib/browser";
 import { useSettingsStore } from "@/stores";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
 import {
   BellIcon,
   BookmarkIcon,
   DatabaseIcon,
   GlobeIcon,
   HistoryIcon,
+  KeyRoundIcon,
   TimerIcon,
 } from "lucide-react";
+import { SettingCard, SettingSection, SettingToggleRow } from "../../shared";
 import { HostPermissionsSection } from "./HostPermissionsSection";
 
 const EXTENSION_PERMISSIONS = [
@@ -60,7 +61,7 @@ const EXTENSION_PERMISSIONS = [
   {
     name: "identity",
     title: "OAuth Identity",
-    Icon: DatabaseIcon,
+    Icon: KeyRoundIcon,
     description:
       "Used strictly when you choose to connect Google Drive Sync via OAuth; never used otherwise.",
   },
@@ -102,82 +103,56 @@ export default function PrivacyTabDetails() {
   return (
     <div className="h-fit flex-1 flex flex-col gap-y-8">
       {/* 🌟 1. Privacy Guarantee */}
-      <div className="p-4 rounded-2xl liquid-glass flex flex-col gap-y-1">
-        <BetterTypography
+      <SettingCard className="gap-y-1">
+        <Typography
           variant="sm"
           weight="semibold"
           className="text-success"
         >
-          Privacy-First & Completely Local
-        </BetterTypography>
-        <BetterTypography variant="xs" className="text-muted-foreground">
+          Privacy-First &amp; Completely Local
+        </Typography>
+        <Typography variant="xs" className="text-muted-foreground">
           Aure Homepage does not contain third-party trackers, telemetry, or
           analytics. Your notes, bookmarks, settings, and personal habits remain
           entirely within your local browser storage.
-        </BetterTypography>
-      </div>
+        </Typography>
+      </SettingCard>
 
       {/* 🌟 2. Feature Setting: IP Checker */}
-      <div className="flex flex-col gap-y-3">
-        <BetterTypography variant="md" weight="semibold" as="h3">
-          Network & IP Indicator
-        </BetterTypography>
-
-        <div className="p-4 rounded-2xl liquid-glass flex flex-col gap-y-3">
-          <div className="flex flex-col gap-y-4">
-            <div className="flex-center-between gap-x-4">
-              <BetterTypography variant="sm" weight="medium">
-                Enable Public IP Address Checker
-              </BetterTypography>
-              <Toggle
-                checked={isIpCheckerEnabled}
-                onCheckedChange={handleToggleIpChecker}
-                size="md"
-              />
-            </div>
-
-            <BetterTypography variant="xs" className="text-muted-foreground">
-              Displays your public IP address and country flag alongside the
-              network status in the header. Default is off.
-            </BetterTypography>
-          </div>
-        </div>
-      </div>
+      <SettingSection title="Network & IP Indicator">
+        <SettingToggleRow
+          asCard
+          label="Enable Public IP Address Checker"
+          description="Displays your public IP address and country flag alongside the network status in the header. Default is off."
+          checked={isIpCheckerEnabled}
+          onCheckedChange={handleToggleIpChecker}
+        />
+      </SettingSection>
 
       {/* 🌟 3. Extension Permissions Details */}
-      <div className="flex flex-col gap-y-3">
-        <div className="flex flex-col gap-y-0.5">
-          <BetterTypography variant="md" weight="semibold" as="h3">
-            Extension Permissions
-          </BetterTypography>
-          <BetterTypography variant="xs" className="text-muted-foreground">
-            Aure Homepage requests only the essential browser permissions needed
-            to operate its features locally.
-          </BetterTypography>
-        </div>
-
+      <SettingSection
+        title="Extension Permissions"
+        description="Aure Homepage requests only the essential browser permissions needed to operate its features locally."
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {EXTENSION_PERMISSIONS.map((perm) => (
-            <div
-              key={perm.name}
-              className="p-3.5 rounded-2xl liquid-glass flex flex-col gap-y-1.5"
-            >
+            <SettingCard key={perm.name} className="gap-y-1.5">
               <div className="flex-row-center gap-x-2">
                 <perm.Icon className="size-4 text-primary shrink-0" />
-                <BetterTypography variant="sm" weight="semibold">
+                <Typography variant="sm" weight="semibold">
                   {perm.title}
-                </BetterTypography>
+                </Typography>
               </div>
-              <BetterTypography variant="xs" className="text-muted-foreground">
+              <Typography variant="xs" className="text-muted-foreground">
                 {perm.description}
-              </BetterTypography>
-            </div>
+              </Typography>
+            </SettingCard>
           ))}
         </div>
-      </div>
+      </SettingSection>
 
       {/* 🌟 4. Host Permissions Details */}
-      <HostPermissionsSection hostPermissions={hostPermissions} />
+      <HostPermissionsSection hostPermissions={hostPermissions} collapsibleItems />
     </div>
   );
 }

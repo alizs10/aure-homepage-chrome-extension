@@ -1,8 +1,7 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
-import ModalHeader from "@/components/ui/modal/ModalHeader";
-import ModalWrapper from "@/components/ui/modal/ModalWrapper";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
 import { DownloadIcon, ExternalLinkIcon } from "lucide-react";
+import { SettingModal } from "../shared";
 
 interface VersionInfo {
     latestVersion: string;
@@ -35,50 +34,49 @@ export default function UpdateAvailableModal({
     }
 
     return (
-        <ModalWrapper open={open} onClose={onClose}>
-            <div className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-5 w-full max-h-[80vh] overflow-y-auto scrollbar-none">
-                <ModalHeader
-                    title="Update Available"
-                    onClose={onClose}
-                />
-
+        <SettingModal
+            open={open}
+            onClose={onClose}
+            title="Update Available"
+            bodyClassName="gap-5"
+        >
                 <div className="flex flex-col gap-1">
-                    <BetterTypography
+                    <Typography
                         variant="md"
                         weight="medium"
                     >
                         New version available
-                    </BetterTypography>
+                    </Typography>
 
-                    <BetterTypography
+                    <Typography
                         variant="xs"
                         className="text-muted-foreground"
                     >
                         {currentVersion} → {latest.latestVersion}
-                    </BetterTypography>
+                    </Typography>
 
-                    <BetterTypography
+                    <Typography
                         variant="xs"
                         className="text-muted-foreground"
                     >
                         Released on {latest.releaseDate}
-                    </BetterTypography>
+                    </Typography>
                 </div>
 
                 <div className="space-y-2">
-                    <BetterTypography
+                    <Typography
                         variant="sm"
                         weight="semibold"
                     >
                         What's new
-                    </BetterTypography>
+                    </Typography>
 
                     <ul className="list-disc pl-5 space-y-1">
                         {latest.notes.map((note, index) => (
                             <li key={index}>
-                                <BetterTypography variant="xs">
+                                <Typography variant="xs">
                                     {note}
-                                </BetterTypography>
+                                </Typography>
                             </li>
                         ))}
                     </ul>
@@ -91,9 +89,9 @@ export default function UpdateAvailableModal({
                         className="w-full"
                     >
                         <DownloadIcon size={16} />
-                        <BetterTypography variant="sm">
+                        <Typography variant="sm">
                             Download Update
-                        </BetterTypography>
+                        </Typography>
                     </Button>
 
                     <Button
@@ -102,12 +100,11 @@ export default function UpdateAvailableModal({
                         className="w-full"
                     >
                         <ExternalLinkIcon size={16} />
-                        <BetterTypography variant="sm">
+                        <Typography variant="sm">
                             View Release Page
-                        </BetterTypography>
+                        </Typography>
                     </Button>
                 </div>
-            </div>
-        </ModalWrapper>
+        </SettingModal>
     );
 }

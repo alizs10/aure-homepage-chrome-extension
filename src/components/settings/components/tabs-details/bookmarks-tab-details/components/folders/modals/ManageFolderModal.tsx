@@ -2,14 +2,14 @@ import { useMemo, useState } from 'react'
 import { PlusIcon, SaveIcon, XIcon } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { toast } from '@/stores/useToastStore'
+import { toast } from "@aure/ui/toast"
 
-import { BetterTypography } from '@/components/common/BetterTypography'
-import Button from '@/components/ui/Button'
-import ModalHeader from '@/components/ui/modal/ModalHeader'
-import ModalWrapper from '@/components/ui/modal/ModalWrapper'
-import TextInput from '@/components/ui/TextInput'
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { TextInput } from "@aure/ui/text-input";
+import { SettingModal } from "../../../../../shared";
 
+import Favicon from '@/components/common/Favicon'
 import { useFolders } from '../hooks/useFolders'
 import { websiteSchema, type WebsiteFormValues } from '../validation/website-schema'
 import { normalizeUrl } from '@/lib/url'
@@ -87,14 +87,16 @@ export default function ManageFolderModal({ open, onClose, folder }: ManageFolde
     }
 
     return (
-        <ModalWrapper className='max-w-4/5 sm:max-w-xl' open={open} onClose={handleClose}>
-            <div className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[80vh] overflow-y-scroll scrollbar-none">
-                <ModalHeader title={`Manage ${folder.title}'s Folder`} onClose={handleClose} />
-
+        <SettingModal
+            className="max-w-xl w-full"
+            open={open}
+            onClose={handleClose}
+            title={`Manage ${folder.title}'s Folder`}
+        >
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3 pb-3 border-b border-border">
-                    <BetterTypography variant="sm" weight="medium">
+                    <Typography variant="sm" weight="medium">
                         {editingWebsiteId ? 'Edit Website' : 'Add Website to Folder'}
-                    </BetterTypography>
+                    </Typography>
 
                     <div className="flex flex-col gap-2">
                         <TextInput
@@ -149,9 +151,9 @@ export default function ManageFolderModal({ open, onClose, folder }: ManageFolde
                 </form>
 
                 <div className="flex flex-col gap-2 pt-2">
-                    <BetterTypography variant="xs" weight='medium' className="text-muted-foreground">
+                    <Typography variant="xs" weight='medium' className="text-muted-foreground">
                         Websites ({websites.length})
-                    </BetterTypography>
+                    </Typography>
 
                     <OrderableList
                         items={websites}
@@ -161,19 +163,21 @@ export default function ManageFolderModal({ open, onClose, folder }: ManageFolde
                         removeToastMessage="Website removed from folder!"
                         emptyMessage="No websites yet. Add one above!"
                         renderLeft={(site, i) => (
-                            <BetterTypography variant="sm" weight="medium" className="line-clamp-1">
-                                {i + 1}. {site.title}
-                                <span className="text-muted-foreground font-normal">
-                                    {` (${site.url})`}
-                                </span>
-                            </BetterTypography>
+                            <div className="flex items-center gap-x-2 min-w-0">
+                                <Favicon url={site.url} className="size-4 rounded-sm shrink-0" />
+                                <Typography variant="sm" weight="medium" className="shrink-0 max-w-[50%] truncate">
+                                    {i + 1}. {site.title}
+                                </Typography>
+                                <Typography variant="xs" className="text-muted-foreground truncate min-w-0 flex-1">
+                                    ({site.url})
+                                </Typography>
+                            </div>
                         )}
                         renderRight={(site) => (
                             <EditWebsite website={site} onEdit={handleEdit} />
                         )}
                     />
                 </div>
-            </div>
-        </ModalWrapper>
+        </SettingModal>
     )
 }

@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Trash2Icon } from "lucide-react";
-import Button from "../ui/Button";
-import { toast } from "@/stores/useToastStore";
+import { Button } from "@aure/ui/button";
+import { ConfirmDialog } from "@aure/ui/dialog";
+import { toast } from "@aure/ui/toast";
 import { isColor } from "@/features/wallpapers";
-import { ItemTooltip } from "@/components/common/ItemTooltip";
-import Badge, { type BadgeProps } from "@/components/ui/Badge";
+import { ItemTooltip } from "@aure/ui/item-tooltip";
+import { Badge, type BadgeProps } from "@aure/ui/badge";
 
 interface WallpaperCardProps {
   lightVariant?: string;
@@ -32,13 +34,24 @@ export default function WallpaperCard({
   deletable,
   onDelete,
 }: WallpaperCardProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const isDarkColor = isColor(darkVariant);
   const isLightColor = isColor(lightVariant);
 
   const card = (
     <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={isActive}
+      aria-label={`Select ${name} wallpaper`}
       onClick={() => onSelect()}
-      className={`${isActive ? "outline-primary" : "outline-transparent hover:outline-primary"} outline-2 p-1 rounded-[28px]`}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+      className={`${isActive ? "outline-primary" : "outline-transparent hover:outline-primary focus-visible:outline-primary"} outline-2 p-1 rounded-[28px] cursor-pointer`}
     >
       <div className="relative group aspect-video rounded-3xl overflow-hidden cursor-pointer border border-border/40">
         <div
@@ -95,19 +108,21 @@ export default function WallpaperCard({
           </div>
         )}
 
-        {/* Delete button appears on hover ONLY for custom (non-default) wallpapers */}
+        {/* Delete button appears on hover/focus and on touch screens ONLY for custom wallpapers */}
         {deletable && (
           <Button
             size="icon-sm"
             variant="destructive"
+            aria-label={`Delete ${name} wallpaper`}
+            title="Delete wallpaper"
             onClick={(e) => {
               e.stopPropagation(); // Prevent triggering the parent onClick
-              if (onDelete) {
-                onDelete();
-                toast.info("Wallpaper removed!");
-              }
+              setConfirmOpen(true);
             }}
-            className="absolute top-3 left-3 p-1.5 bg-background/80 backdrop-blur-sm rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+            onKeyDown={(e) => {
+              e.stopPropagation();
+            }}
+            className="absolute top-3 left-3 p-1.5 bg-background/80 backdrop-blur-sm rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity"
           >
             <Trash2Icon className="size-4 text-destructive" />
           </Button>
@@ -116,13 +131,35 @@ export default function WallpaperCard({
     </div>
   );
 
-  if (description) {
-    return (
-      <ItemTooltip title={name} subtitle={description}>
-        {card}
-      </ItemTooltip>
-    );
-  }
+  return (
+    <>
+      {description ? (
+        <ItemTooltip title={name} subtitle={description}>
+          {card}
+        </ItemTooltip>
+      ) : (
+        card
+      )}
 
-  return card;
+      {deletable && (
+        <ConfirmDialog
+          open={confirmOpen}
+          onClose={() => setConfirmOpen(false)}
+          onCancel={() => setConfirmOpen(false)}
+          onConfirm={() => {
+            if (onDelete) {
+              onDelete();
+              toast.info("Wallpaper removed!");
+            }
+            setConfirmOpen(false);
+          }}
+          title="Delete custom wallpaper?"
+          description="This custom wallpaper will be permanently removed from your library."
+          cancelText="Cancel"
+          confirmText="Delete"
+          confirmVariant="destructive"
+        />
+      )}
+    </>
+  );
 }

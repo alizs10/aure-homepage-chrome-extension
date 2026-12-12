@@ -1,5 +1,5 @@
 import { ClockPlusIcon, RefreshCwIcon, RotateCcwIcon, Coffee, Target } from 'lucide-react';
-import ConfirmDialog from '@/components/ui/Dialog';
+import { ConfirmDialog } from "@aure/ui/dialog";
 import { usePomodoro } from '../hooks/usePomodoro';
 import type { PomodoroConfirmAction } from '../types';
 

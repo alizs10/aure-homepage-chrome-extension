@@ -1,6 +1,6 @@
 import Favicon from '@/components/common/Favicon'
-import { ItemTooltip } from '@/components/common/ItemTooltip'
-import Button from '@/components/ui/Button'
+import { ItemTooltip } from "@aure/ui/item-tooltip"
+import { Button } from "@aure/ui/button";
 import type { Folder } from '@/features/bookmarks';
 import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -26,11 +26,10 @@ export default function FolderItem({ folder }: FolderItemProps) {
 
                 <Button
                     onClick={toggle}
-                    size='icon-sm'
                     variant='primary'
-                    className="pointer-events-auto size-10 md:size-14 w-auto min-w-10 min-h-10 max-w-10 max-h-10 md:max-w-14 md:max-h-14 md:min-w-14 md:min-h-14 aspect-square h-auto group z-30 px-0 p-2.5 rounded-full"
+                    className="pointer-events-auto size-10 md:size-14 w-auto min-w-10 min-h-10 max-w-10 max-h-10 md:max-w-14 md:max-h-14 md:min-w-14 md:min-h-14 aspect-square h-auto group z-30 p-2.5 rounded-full"
                 >
-                    <div className={`w-full grid aspect-square ${websiteCount === 1 ? "grid-cols-1" : "grid-cols-2"} gap-0.5`}>
+                    <div className={`size-full grid aspect-square ${websiteCount === 1 ? "grid-cols-1" : "grid-cols-2"} gap-0.5`}>
                         {folder.websites.slice(0, 3).map(w => (
                             <Favicon key={w.id} url={w.url} className='aspect-square col-span-1' />
                         ))}

@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button'
+import { Button } from "@aure/ui/button";
 import { FolderPlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import FolderModal from './modals/FolderModal'

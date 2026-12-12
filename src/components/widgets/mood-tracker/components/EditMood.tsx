@@ -1,4 +1,4 @@
-import Button from '@/components/ui/Button';
+import { Button } from "@aure/ui/button";
 import { PenIcon } from 'lucide-react';
 import { useState } from 'react';
 import MoodModal from '../modals/MoodModal';

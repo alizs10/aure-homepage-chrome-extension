@@ -1,13 +1,13 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import ModalHeader from '@/components/ui/modal/ModalHeader';
-import ModalWrapper from '@/components/ui/modal/ModalWrapper';
+import { Typography } from "@aure/ui/typography";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from '@/stores/useToastStore';
-import Button from '../../../ui/Button';
-import TextInput from '../../../ui/TextInput';
+import { toast } from "@aure/ui/toast";
+import { Button } from "@aure/ui/button";
+import { TextInput } from "@aure/ui/text-input";
 import { useCalendar } from '../hooks/useCalendar';
 import { calendarNoteSchema, type CalendarNoteFormValues } from '../validation/note-schema';
 
@@ -60,14 +60,13 @@ export default function CalendarNoteModal({ open, onClose, init_value = '', note
 
     return (
         <ModalWrapper open={open} onClose={onClose}>
-            <div
-                className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[80vh] overflow-y-scroll scrollbar-none"
-            >
+            <div className="rounded-3xl glass flex flex-col w-full max-h-[80vh] overflow-hidden">
+                <div className="flex-1 min-h-0 p-3 md:p-5 flex flex-col gap-4 overflow-y-scroll scrollbar-none">
                 <ModalHeader title="New Calendar Note" onClose={onClose} />
 
-                <BetterTypography variant="sm">
+                <Typography variant="sm">
                     Note for {format(selectedDay!, "MMMM dd")}
-                </BetterTypography>
+                </Typography>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                     <TextInput
@@ -83,11 +82,12 @@ export default function CalendarNoteModal({ open, onClose, init_value = '', note
                         variant="primary-active"
                         size="sm"
                     >
-                        <BetterTypography variant="sm">
+                        <Typography variant="sm">
                             {editing ? "Update Note" : "Save Note"}
-                        </BetterTypography>
+                        </Typography>
                     </Button>
                 </form>
+                </div>
             </div>
         </ModalWrapper>
     );

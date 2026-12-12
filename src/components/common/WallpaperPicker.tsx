@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { ImagePlusIcon } from "lucide-react";
 
 import WallpaperCard from "@/components/common/WallpaperCard";
-import Button from "@/components/ui/Button";
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Button } from "@aure/ui/button";
+import { Typography } from "@aure/ui/typography";
 import AddWallpaperModal from "@/components/settings/components/tabs-details/preferences-tab-details/modals/AddWallpaperModal";
 import { DEFAULT_WALLPAPERS, SOLID_COLOR_WALLPAPERS, useWallpaperStore } from "@/features/wallpapers";
 import { cn } from "@/lib/util";
@@ -60,23 +60,23 @@ export default function WallpaperPicker({
             <div className="flex flex-col gap-y-2">
                 {headerAction ? (
                     <div className="flex-center-between px-1">
-                        <BetterTypography as="h3" variant="md" weight="medium">
+                        <Typography as="h4" variant="sm" weight="semibold">
                             Wallpapers
-                        </BetterTypography>
+                        </Typography>
 
                         <Button
                             leftIcon={<ImagePlusIcon className="size-4" />}
                             onClick={() => setOpen(true)}
                         >
-                            <BetterTypography as="span" variant="xs">
+                            <Typography as="span" variant="xs">
                                 Add Wallpaper
-                            </BetterTypography>
+                            </Typography>
                         </Button>
                     </div>
                 ) : (
-                    <BetterTypography as="h4" variant="sm" weight="medium" className="text-muted-foreground px-1">
+                    <Typography as="h4" variant="sm" weight="medium" className="text-muted-foreground px-1">
                         Wallpapers
-                    </BetterTypography>
+                    </Typography>
                 )}
 
                 <div
@@ -100,24 +100,25 @@ export default function WallpaperPicker({
                     ))}
 
                     {showAddInGrid && (
-                        <div
+                        <button
+                            type="button"
                             onClick={() => setOpen(true)}
-                            className="aspect-video rounded-3xl bg-secondary/50 border-2 border-border hover:border-primary transition-colors flex flex-col items-center justify-center gap-y-4 cursor-pointer overflow-hidden relative"
+                            className="aspect-video rounded-3xl bg-secondary/50 border-2 border-border hover:border-primary focus-visible:outline-2 focus-visible:outline-primary transition-colors flex flex-col items-center justify-center gap-y-4 cursor-pointer overflow-hidden relative"
                         >
                             <ImagePlusIcon className="size-6 xl:size-10 text-muted-foreground" />
-                            <BetterTypography className="text-nowrap" variant="14-12-10-12-14" weight="medium">
+                            <Typography className="text-nowrap" variant="14-12-10-12-14" weight="medium">
                                 Add Your Own Wallpaper
-                            </BetterTypography>
-                        </div>
+                            </Typography>
+                        </button>
                     )}
                 </div>
             </div>
 
             {/* --- Solid Colors Section --- */}
             <div className="flex flex-col gap-y-2">
-                <BetterTypography as="h4" variant="sm" weight="medium" className="text-muted-foreground px-1">
+                <Typography as="h5" variant="xs" weight="medium" className="text-muted-foreground px-1">
                     Solid Colors
-                </BetterTypography>
+                </Typography>
 
                 <div
                     className={cn(

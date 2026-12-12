@@ -1,13 +1,13 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Badge from '@/components/ui/Badge';
-import Button from '@/components/ui/Button';
-import Checkbox from '@/components/ui/Checkbox';
-import ConfirmDialog from '@/components/ui/Dialog';
-import ModalHeader from '@/components/ui/modal/ModalHeader';
-import ModalWrapper from '@/components/ui/modal/ModalWrapper';
-import ProgressBar from '@/components/ui/ProgressBar';
+import { Typography } from "@aure/ui/typography";
+import { Badge } from "@aure/ui/badge";
+import { Button } from "@aure/ui/button";
+import { Checkbox } from "@aure/ui/checkbox";
+import { ConfirmDialog } from "@aure/ui/dialog";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
+import { ProgressBar } from "@aure/ui/progress-bar";
 import { cn } from '@/lib/util';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 import {
     differenceInCalendarDays,
     format,
@@ -143,14 +143,16 @@ export default function ProgressDetailModal({
     return (
         <>
             <ModalWrapper open={open} onClose={onClose} className="sm:max-w-lg">
-                <div className="rounded-3xl liquid-glass p-4 sm:p-6 flex flex-col gap-5 w-full max-h-[85vh] overflow-y-auto scrollbar-none">
+                <div className="relative z-0 rounded-3xl flex flex-col w-full max-h-[85vh] overflow-hidden">
+                    <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
+                    <div className="flex-1 min-h-0 p-4 sm:p-6 flex flex-col gap-5 overflow-y-auto scrollbar-none">
                     <ModalHeader title="Progress Details" onClose={onClose} />
 
                     {/* Title & Metadata Badges */}
                     <div className="flex flex-col gap-y-2.5">
-                        <BetterTypography variant="lg" weight="bold" className="wrap-break-word text-foreground">
+                        <Typography variant="lg" weight="bold" className="wrap-break-word text-foreground">
                             {progress.title}
-                        </BetterTypography>
+                        </Typography>
 
                         <div className="flex items-center gap-1.5 flex-wrap">
                             {/* Completion Status */}
@@ -195,16 +197,17 @@ export default function ProgressDetailModal({
                     </div>
 
                     {/* Progress Bar Section */}
-                    <div className="p-4 rounded-2xl liquid-glass border border-border/40 flex flex-col gap-3">
+                    <div className="relative z-0 p-4 rounded-2xl border border-border/40 flex flex-col gap-3">
+                        <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
                         <div className="flex justify-between items-center">
-                            <BetterTypography variant="xs" weight="medium" className="text-muted-foreground uppercase tracking-wider">
+                            <Typography variant="xs" weight="medium" className="text-muted-foreground uppercase tracking-wider">
                                 Completion
-                            </BetterTypography>
-                            <BetterTypography variant="xs" weight="semibold">
+                            </Typography>
+                            <Typography variant="xs" weight="semibold">
                                 {totalSteps > 0
                                     ? `${completedCount} of ${totalSteps} steps completed (${progressPercentage}%)`
                                     : `${progressPercentage}%`}
-                            </BetterTypography>
+                            </Typography>
                         </div>
 
                         <ProgressBar
@@ -218,34 +221,34 @@ export default function ProgressDetailModal({
                     <div className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-x-1">
-                                <BetterTypography variant="sm" weight="semibold">
+                                <Typography variant="sm" weight="semibold">
                                     Steps
-                                </BetterTypography>
+                                </Typography>
                                 {totalSteps > 0 && (
-                                    <BetterTypography variant="sm" weight="semibold">
+                                    <Typography variant="sm" weight="semibold">
                                         {"("}{completedCount}/{totalSteps}{")"}
-                                    </BetterTypography>
+                                    </Typography>
                                 )}
                             </div>
                         </div>
 
                         {totalSteps === 0 ? (
                             <div className="text-center py-6 px-4 rounded-2xl border border-dashed border-border/60 flex flex-col items-center gap-2">
-                                <BetterTypography variant="sm" className="text-muted-foreground">
+                                <Typography variant="sm" className="text-muted-foreground">
                                     No steps added.
-                                </BetterTypography>
-                                <BetterTypography variant="xs" className="text-muted-foreground">
+                                </Typography>
+                                <Typography variant="xs" className="text-muted-foreground">
                                     This progress acts as a single task.
-                                </BetterTypography>
+                                </Typography>
                                 <Button
                                     size="sm"
                                     variant={progress.completed ? 'ghost' : 'success'}
                                     onClick={handleToggleComplete}
                                     className="mt-2"
                                 >
-                                    <BetterTypography variant="xs" weight="medium">
+                                    <Typography variant="xs" weight="medium">
                                         {progress.completed ? 'Mark as Incomplete' : 'Mark as Complete'}
-                                    </BetterTypography>
+                                    </Typography>
                                 </Button>
                             </div>
                         ) : (
@@ -283,7 +286,7 @@ export default function ProgressDetailModal({
                                                     </div>
 
                                                     <div className="flex-1 min-w-0">
-                                                        <BetterTypography
+                                                        <Typography
                                                             variant="xs"
                                                             className={cn(
                                                                 'wrap-break-word',
@@ -296,7 +299,7 @@ export default function ProgressDetailModal({
                                                                     Step {index + 1}
                                                                 </span>
                                                             )}
-                                                        </BetterTypography>
+                                                        </Typography>
                                                     </div>
                                                 </div>
                                             );
@@ -318,7 +321,7 @@ export default function ProgressDetailModal({
                                                 />
 
                                                 <div className="flex-1 min-w-0">
-                                                    <BetterTypography
+                                                    <Typography
                                                         variant="xs"
                                                         className={cn(
                                                             'wrap-break-word',
@@ -330,7 +333,7 @@ export default function ProgressDetailModal({
                                                                 Step {index + 1}
                                                             </span>
                                                         )}
-                                                    </BetterTypography>
+                                                    </Typography>
                                                 </div>
                                             </div>
                                         );
@@ -347,9 +350,9 @@ export default function ProgressDetailModal({
                                             onClick={() => retreatStep(progress.id)}
                                             leftIcon={<ChevronLeftIcon className="size-4" />}
                                         >
-                                            <BetterTypography variant="xs" weight="medium">
+                                            <Typography variant="xs" weight="medium">
                                                 Previous
-                                            </BetterTypography>
+                                            </Typography>
                                         </Button>
 
                                         <Button
@@ -360,13 +363,13 @@ export default function ProgressDetailModal({
                                             className="flex-1 justify-center min-w-0"
                                             rightIcon={!isAtEnd ? <ChevronRightIcon className="size-4 shrink-0" /> : undefined}
                                         >
-                                            <BetterTypography variant="xs" weight="medium" className="truncate">
+                                            <Typography variant="xs" weight="medium" className="truncate">
                                                 {isAtEnd
                                                     ? 'All Steps Completed'
                                                     : progress.steps[activeStepIndex]?.content
                                                         ? `Complete: ${progress.steps[activeStepIndex].content}`
                                                         : 'Complete Step'}
-                                            </BetterTypography>
+                                            </Typography>
                                         </Button>
                                     </div>
                                 )}
@@ -375,44 +378,44 @@ export default function ProgressDetailModal({
                     </div>
 
                     {/* Metadata Card: Deadline, Created, Updated */}
-                    <div className="p-4 rounded-3xl liquid-glass flex flex-wrap gap-y-3 gap-x-8 text-muted-foreground">
+                    <div className="p-4 rounded-3xl glass flex flex-wrap gap-y-3 gap-x-8 text-muted-foreground">
                         {progress.deadline && (
                             <div className="flex flex-col flex-1">
-                                <BetterTypography variant="xxs" weight='light' className="text-muted-foreground uppercase tracking-wider">
+                                <Typography variant="xxs" weight='light' className="text-muted-foreground uppercase tracking-wider">
                                     Deadline
-                                </BetterTypography>
-                                <BetterTypography variant="xs" weight="medium" className="text-foreground text-nowrap">
+                                </Typography>
+                                <Typography variant="xs" weight="medium" className="text-foreground text-nowrap">
                                     {format(parseISO(progress.deadline), 'MMM d, yyyy')}
                                     {deadlineRelative && ` (${deadlineRelative})`}
-                                </BetterTypography>
+                                </Typography>
                             </div>
                         )}
 
                         <div className="flex flex-col flex-1">
-                            <BetterTypography variant="xxs" weight='light' className="text-muted-foreground uppercase tracking-wider">
+                            <Typography variant="xxs" weight='light' className="text-muted-foreground uppercase tracking-wider">
                                 Label
-                            </BetterTypography>
-                            <BetterTypography variant="xs" weight="medium" className="text-foreground text-nowrap capitalize">
+                            </Typography>
+                            <Typography variant="xs" weight="medium" className="text-foreground text-nowrap capitalize">
                                 {progress.label || 'None'}
-                            </BetterTypography>
+                            </Typography>
                         </div>
 
                         <div className="flex flex-col flex-1">
-                            <BetterTypography variant="xxs" weight='light' className="text-muted-foreground uppercase tracking-wider">
+                            <Typography variant="xxs" weight='light' className="text-muted-foreground uppercase tracking-wider">
                                 Created
-                            </BetterTypography>
-                            <BetterTypography variant="xs" weight="medium" className="text-foreground text-nowrap">
+                            </Typography>
+                            <Typography variant="xs" weight="medium" className="text-foreground text-nowrap">
                                 {format(new Date(progress.createdAt), 'MMM d, yyyy')}
-                            </BetterTypography>
+                            </Typography>
                         </div>
 
                         <div className="flex flex-col flex-1">
-                            <BetterTypography variant="xxs" weight='light' className="text-muted-foreground uppercase tracking-wider">
+                            <Typography variant="xxs" weight='light' className="text-muted-foreground uppercase tracking-wider">
                                 Mode
-                            </BetterTypography>
-                            <BetterTypography variant="xs" weight="medium" className="text-foreground text-nowrap capitalize">
+                            </Typography>
+                            <Typography variant="xs" weight="medium" className="text-foreground text-nowrap capitalize">
                                 {progress.interactionMode} mode
-                            </BetterTypography>
+                            </Typography>
                         </div>
                     </div>
 
@@ -424,9 +427,9 @@ export default function ProgressDetailModal({
                             leftIcon={<Trash2Icon className="size-4" />}
                             onClick={() => setConfirmDeleteOpen(true)}
                         >
-                            <BetterTypography variant="xs" weight="medium">
+                            <Typography variant="xs" weight="medium">
                                 Delete
-                            </BetterTypography>
+                            </Typography>
                         </Button>
 
                         <Button
@@ -435,10 +438,11 @@ export default function ProgressDetailModal({
                             leftIcon={<PencilIcon className="size-4" />}
                             onClick={onEdit}
                         >
-                            <BetterTypography variant="xs" weight="medium">
+                            <Typography variant="xs" weight="medium">
                                 Edit
-                            </BetterTypography>
+                            </Typography>
                         </Button>
+                    </div>
                     </div>
                 </div>
             </ModalWrapper>

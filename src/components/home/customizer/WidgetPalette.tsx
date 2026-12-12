@@ -1,5 +1,5 @@
 import { useDraggable } from '@dnd-kit/core';
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 import { WIDGET_WEIGHTS, type ViewportSize } from '@/constants/widget-weights';
 import type { WidgetId } from '@/types';
 import { useMemo } from 'react';
@@ -39,16 +39,16 @@ function DraggableWidget({ id }: DraggableWidgetProps) {
             {...listeners}
             {...attributes}
             className={`
-                w-full rounded-2xl liquid-glass
+                w-full rounded-2xl glass
                 flex items-center justify-center p-2
                 cursor-grab active:cursor-grabbing
                 transition-opacity duration-150
                 ${size === 2 ? 'aspect-17/24.75' : 'aspect-17/12'}
             `}
         >
-            <BetterTypography variant="xs" weight="medium" className="text-center leading-tight whitespace-break-spaces">
+            <Typography variant="xs" weight="medium" className="text-center leading-tight whitespace-break-spaces">
                 {WIDGET_LABELS[id]}
-            </BetterTypography>
+            </Typography>
         </div>
     );
 }
@@ -98,22 +98,22 @@ export default function WidgetPalette({ availableWidgets, viewportSize = 'deskto
     const gapClass = numColumns === 3 ? 'gap-0.5' : 'gap-1';
 
     return (
-        <div className="h-full flex flex-col p-4 rounded-3xl liquid-glass w-full max-w-full overflow-x-clip">
+        <div className="h-full flex flex-col p-4 rounded-3xl glass w-full max-w-full overflow-x-clip">
             <div className="flex flex-col gap-y-1">
-                <BetterTypography variant="sm" weight="semibold">
+                <Typography variant="sm" weight="semibold">
                     Available Widgets
-                </BetterTypography>
-                <BetterTypography variant="xs" className="text-muted-foreground">
+                </Typography>
+                <Typography variant="xs" className="text-muted-foreground">
                     Drag to the grid to place
-                </BetterTypography>
+                </Typography>
             </div>
 
             <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide mt-4">
                 {availableWidgets.length === 0 ? (
                     <div className="h-full flex-center">
-                        <BetterTypography variant="xs" className="text-muted-foreground text-center">
+                        <Typography variant="xs" className="text-muted-foreground text-center">
                             All widgets are placed
-                        </BetterTypography>
+                        </Typography>
                     </div>
                 ) : (
                     <div className={`flex ${gapClass}`}>

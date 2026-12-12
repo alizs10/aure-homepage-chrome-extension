@@ -1,5 +1,5 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Checkbox from "@/components/ui/Checkbox";
+import { Typography } from "@aure/ui/typography";
+import { Checkbox } from "@aure/ui/checkbox";
 import ItemFooter from "./ItemFooter";
 import type { AdvancedNote, TaskBlock } from "../types";
 import { useNotesAndChecklists } from "../hooks/useNotesAndChecklists";
@@ -20,7 +20,7 @@ export function AdvancedNoteItem({
 
   return (
     // 1. Add min-w-0 to the card container
-    <div className="rounded-3xl liquid-glass px-4 py-2 flex flex-col gap-y-3 w-full min-w-0">
+    <div className="rounded-3xl glass px-4 py-2 flex flex-col gap-y-3 w-full min-w-0">
       {item.blocks.map((block) => {
         if (block.type === "task" && !showChecked && block.status) {
           return null;
@@ -28,13 +28,13 @@ export function AdvancedNoteItem({
 
         if (block.type === "text") {
           return (
-            <BetterTypography
+            <Typography
               key={block.id}
               variant="sm"
               className="wrap-break-word"
             >
               {block.content}
-            </BetterTypography>
+            </Typography>
           );
         }
 
@@ -46,14 +46,14 @@ export function AdvancedNoteItem({
               <Checkbox
                 checked={!!task.status}
                 onChange={() => onToggleTask(item.id, task.id)}
-                size="md"
+                size="sm"
               />
-              <BetterTypography
+              <Typography
                 variant="sm"
-                className={`flex-1 min-w-0 leading-snug mt-0.75 wrap-break-word ${task.status ? "line-through text-muted-foreground" : ""}`}
+                className={`flex-1 min-w-0 leading-snug mt-0.5 wrap-break-word ${task.status ? "line-through text-muted-foreground" : ""}`}
               >
                 {task.content}
-              </BetterTypography>
+              </Typography>
             </div>
           );
         }

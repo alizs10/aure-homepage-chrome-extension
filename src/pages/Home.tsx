@@ -3,7 +3,7 @@ import browser from 'webextension-polyfill';
 import SearchInput from "@/components/home/SearchInput";
 import LayoutCustomizer from "@/components/home/customizer/LayoutCustomizer";
 import Favorites from "@/components/home/favorites/Favorites";
-import Button from "@/components/ui/Button";
+import { Button } from "@aure/ui/button";
 import Counters from "@/components/widgets/counters/Counters";
 import Pomodoro from "@/components/widgets/pomodoro/Pomodoro";
 import { WIDGET_WEIGHTS, GRID_CONFIGS, mapPositionToViewport } from "@/constants/widget-weights";
@@ -190,7 +190,7 @@ export default function Home() {
         <section className="w-full max-w-6xl m-auto gap-y-4 md:gap-y-8 flex-center flex-col pt-10 pb-20 space-y-6 overflow-x-clip">
             <FirefoxPermissionsBanner />
 
-            <div className="sticky top-10 z-40 h-fit min-h-fit w-full flex flex-col gap-y-2 md:gap-y-4">
+            <div className="sticky top-13 z-40 h-fit min-h-fit w-full flex flex-col gap-y-2 md:gap-y-4">
                 <SearchInput />
 
                 {showSitesRow && (

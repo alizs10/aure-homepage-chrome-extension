@@ -1,7 +1,7 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Popup from "@/components/ui/Popup";
+import { Typography } from "@aure/ui/typography";
+import { Popup } from "@aure/ui/popup";
 import { CircleQuestionMarkIcon } from "lucide-react";
-import Button from "../../../ui/Button";
+import { Button } from "@aure/ui/button";
 
 const listOfInfo = [
     { label: "Max age", value: "Cats: 10y • Dogs: 15y" },
@@ -17,9 +17,9 @@ export default function PetRulesPopup() {
                 <Button
                     {...props}
                     variant={state.open ? "primary-active" : "ghost"}
-                    size="icon-sm"
+                    size="icon-xs"
                 >
-                    <CircleQuestionMarkIcon className="size-4" />
+                    <CircleQuestionMarkIcon className="size-3.5" />
                 </Button>
             )}
             className="py-3 px-4 min-w-55"
@@ -27,10 +27,10 @@ export default function PetRulesPopup() {
             <ul className="flex flex-col gap-y-1.5">
                 {listOfInfo.map((item, index) => (
                     <li key={index}>
-                        <BetterTypography className="text-nowrap" variant="xs">
+                        <Typography className="text-nowrap" variant="xs">
                             <span className="font-medium text-muted-foreground">{item.label}:</span>{" "}
                             {item.value}
-                        </BetterTypography>
+                        </Typography>
                     </li>
                 ))}
             </ul>

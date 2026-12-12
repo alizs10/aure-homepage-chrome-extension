@@ -1,6 +1,6 @@
-import ProgressBar from '@/components/ui/ProgressBar';
-import ConfirmDialog from '@/components/ui/Dialog';
-import { toast } from '@/stores/useToastStore';
+import { ProgressBar } from "@aure/ui/progress-bar";
+import { ConfirmDialog } from "@aure/ui/dialog";
+import { toast } from "@aure/ui/toast";
 import { useState, useMemo } from 'react';
 import { useProgresses } from '../hooks/useProgresses';
 import type { Progress } from '../types';
@@ -34,7 +34,8 @@ export default function ProgressItem({ progress, onView, onEdit }: ProgressItemP
 
     return (
         <>
-            <div className="flex flex-col gap-y-3 p-4 rounded-3xl liquid-glass border border-border/50">
+            <div className="relative z-0 flex flex-col gap-y-3 p-4 rounded-3xl">
+                <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
                 <ProgressHeader
                     title={progress.title}
                     onView={() => onView(progress)}

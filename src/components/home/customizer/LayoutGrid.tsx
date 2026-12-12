@@ -1,7 +1,7 @@
 // src/components/home/customizer/LayoutGrid.tsx
 
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
 import { GRID_DIMENSIONS } from "@/constants/widget-weights";
 import type { WidgetId, WidgetPosition } from "@/types";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
@@ -111,12 +111,12 @@ function DraggablePlacedWidget({
       }}
       {...listeners}
       {...attributes}
-      className="relative w-full h-full p-4 flex flex-col cursor-grab active:cursor-grabbing rounded-3xl liquid-glass"
+      className="relative w-full h-full p-4 flex flex-col cursor-grab active:cursor-grabbing rounded-3xl glass"
     >
       <div className="flex-1 flex flex-col justify-center">
-        <BetterTypography variant="sm" weight="medium">
+        <Typography variant="sm" weight="medium">
           {WIDGET_LABELS[position.widgetId]}
-        </BetterTypography>
+        </Typography>
       </div>
 
       <Button
@@ -289,9 +289,9 @@ export default function LayoutGrid({
   return (
     <div className="flex flex-col flex-1 min-h-0 w-full gap-y-4">
       <div className="flex-center-between w-full shrink-0">
-        <BetterTypography variant="base" weight="semibold">
+        <Typography variant="base" weight="semibold">
           Page {currentPage}
-        </BetterTypography>
+        </Typography>
       </div>
 
       <div
@@ -362,20 +362,20 @@ export default function LayoutGrid({
                 />
               ) : showPlaceholder ? (
                 <div className="w-full h-full rounded-3xl  bg-background/5 flex items-center justify-center">
-                  <BetterTypography
+                  <Typography
                     variant="xs"
                     className="text-muted-foreground/60"
                   >
                     Moving...
-                  </BetterTypography>
+                  </Typography>
                 </div>
               ) : !effectiveOver ? (
-                <BetterTypography
+                <Typography
                   variant="xs"
                   className="text-muted-foreground"
                 >
                   Empty
-                </BetterTypography>
+                </Typography>
               ) : null}
             </DropZone>
           );

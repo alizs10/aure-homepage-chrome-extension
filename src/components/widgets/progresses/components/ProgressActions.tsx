@@ -1,7 +1,7 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import Checkbox from '@/components/ui/Checkbox';
-import Popup from '@/components/ui/Popup';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { Checkbox } from "@aure/ui/checkbox";
+import { Popup } from "@aure/ui/popup";
 import { ChevronLeftIcon, ChevronRightIcon, ListChecksIcon } from 'lucide-react';
 import type { Progress } from '../types';
 
@@ -45,13 +45,13 @@ function LinearStepsView({ progress, onAdvance, onRetreat, onToggleComplete }: L
     if (progress.steps.length === 0) {
         return (
             <div className="flex justify-between items-center">
-                <BetterTypography variant="sm" className="text-muted-foreground italic">
+                <Typography variant="sm" className="text-muted-foreground italic">
                     No steps added.
-                </BetterTypography>
+                </Typography>
                 <Button size="sm" variant={progress.completed ? "ghost" : "success"} onClick={onToggleComplete}>
-                    <BetterTypography variant="xs" weight="medium">
+                    <Typography variant="xs" weight="medium">
                         {progress.completed ? "Completed" : "Mark Complete"}
-                    </BetterTypography>
+                    </Typography>
                 </Button>
             </div>
         );
@@ -73,7 +73,7 @@ function LinearStepsView({ progress, onAdvance, onRetreat, onToggleComplete }: L
                 onClick={onRetreat}
             >
                 <ChevronLeftIcon className="size-4" />
-                <BetterTypography variant="xs" weight="medium">Prev</BetterTypography>
+                <Typography variant="xs" weight="medium">Prev</Typography>
             </Button>
 
             <Button
@@ -84,9 +84,9 @@ function LinearStepsView({ progress, onAdvance, onRetreat, onToggleComplete }: L
                 className="flex-1 justify-center min-w-0"
                 title={isAtEnd ? "All steps completed" : (steps[activeStepIndex]?.content || "No description")}
             >
-                <BetterTypography variant="xs" weight="medium" className="truncate">
+                <Typography variant="xs" weight="medium" className="truncate">
                     {nextButtonLabel}
-                </BetterTypography>
+                </Typography>
                 {!isAtEnd && <ChevronRightIcon className="size-4 shrink-0" />}
             </Button>
         </div>
@@ -103,7 +103,7 @@ function FreeStepsView({ progress, onToggle }: FreeStepsViewProps) {
     const totalCount = progress.steps.length;
 
     if (totalCount === 0) {
-        return <BetterTypography variant="sm" className="text-muted-foreground italic">No steps added.</BetterTypography>;
+        return <Typography variant="sm" className="text-muted-foreground italic">No steps added.</Typography>;
     }
 
     return (
@@ -121,9 +121,9 @@ function FreeStepsView({ progress, onToggle }: FreeStepsViewProps) {
                     leftIcon={<ListChecksIcon className="size-4" />}
                     {...triggerProps}
                 >
-                    <BetterTypography variant="xs" weight="medium">
+                    <Typography variant="xs" weight="medium">
                         View Steps ({completedCount}/{totalCount})
-                    </BetterTypography>
+                    </Typography>
                 </Button>
             )}
         >
@@ -135,9 +135,9 @@ function FreeStepsView({ progress, onToggle }: FreeStepsViewProps) {
                             checked={step.completed}
                             onChange={() => onToggle(step.id)}
                         />
-                        <BetterTypography variant="xs" className={`flex-1 ${step.completed ? 'text-muted-foreground line-through' : ''}`}>
+                        <Typography variant="xs" className={`flex-1 ${step.completed ? 'text-muted-foreground line-through' : ''}`}>
                             {step.content || <span className="italic text-muted-foreground">No description</span>}
-                        </BetterTypography>
+                        </Typography>
                     </div>
                 ))}
             </div>

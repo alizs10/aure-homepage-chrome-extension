@@ -1,12 +1,11 @@
 import { useRef, useState } from "react";
-import Toggle from "@/components/ui/Toggle";
-import Button from "@/components/ui/Button";
-import ModalHeader from "@/components/ui/modal/ModalHeader";
-import ModalWrapper from "@/components/ui/modal/ModalWrapper";
+import { Toggle } from "@aure/ui/toggle";
+import { Button } from "@aure/ui/button";
 import { useWallpaperStore } from "@/features/wallpapers";
 import { UploadIcon } from "lucide-react";
-import { toast } from '@/stores/useToastStore';
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { toast } from "@aure/ui/toast";
+import { Typography } from "@aure/ui/typography";
+import { SettingModal } from "../../../shared";
 
 interface AddWallpaperModalProps {
     open: boolean;
@@ -81,32 +80,29 @@ export default function AddWallpaperModal({
             });
 
             onWallpaperChange(wallpaperId);
+            toast.success("New wallpaper added!");
             onClose();
         } catch (error) {
             console.error("Failed to save wallpaper to IndexedDB", error);
             toast.error("Failed to save wallpaper");
         } finally {
             setIsUploading(false);
-            toast.success("New wallpaper added!");
         }
     };
 
     const canSave = useSameImage ? !!lightImage : !!lightImage && !!darkImage;
 
     return (
-        <ModalWrapper open={open} onClose={onClose}>
-            <div className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[80vh] overflow-y-scroll scrollbar-none">
-                <ModalHeader title="Add Wallpaper" onClose={onClose} />
-
+        <SettingModal open={open} onClose={onClose} title="Add Wallpaper">
                 <div className="flex flex-col gap-y-4">
                     <Toggle
                         size="sm"
                         checked={useSameImage}
                         onCheckedChange={setUseSameImage}
                         leftLabel={
-                            <BetterTypography variant="sm" weight="medium">
+                            <Typography variant="sm" weight="medium">
                                 Use same image for both modes
-                            </BetterTypography>
+                            </Typography>
                         }
                     />
 
@@ -119,9 +115,11 @@ export default function AddWallpaperModal({
                     />
 
                     {useSameImage ? (
-                        <div
+                        <button
+                            type="button"
+                            disabled={isUploading}
                             onClick={() => !isUploading && fileInputRef.current?.click()}
-                            className="aspect-video rounded-3xl bg-secondary/50 border-2 border-dashed border-border hover:border-primary transition-colors flex flex-col items-center justify-center gap-y-4 cursor-pointer overflow-hidden relative"
+                            className="aspect-video w-full rounded-3xl bg-secondary/50 border-2 border-dashed border-border hover:border-primary focus-visible:outline-2 focus-visible:outline-primary transition-colors flex flex-col items-center justify-center gap-y-4 cursor-pointer overflow-hidden relative"
                         >
                             {lightImage ? (
                                 <img
@@ -133,14 +131,14 @@ export default function AddWallpaperModal({
                                 <>
                                     <UploadIcon className="size-12 text-muted-foreground" />
 
-                                    <BetterTypography variant="sm" weight="medium">
+                                    <Typography variant="sm" weight="medium">
                                         {isUploading
                                             ? "Processing..."
                                             : "Click to choose a wallpaper"}
-                                    </BetterTypography>
+                                    </Typography>
                                 </>
                             )}
-                        </div>
+                        </button>
                     ) : (
                         <>
                             <div className="relative aspect-video rounded-3xl overflow-hidden border-2 border-border bg-secondary/50">
@@ -152,13 +150,13 @@ export default function AddWallpaperModal({
                                     />
                                 ) : (
                                     <div className="absolute inset-0 flex items-start justify-end bg-black">
-                                        <BetterTypography
+                                        <Typography
                                             variant="sm"
                                             weight="medium"
-                                            className="text-muted-foreground px-2 py-1 rounded mr-4 mt-4"
+                                            className="text-white/80 px-2 py-1 rounded mr-4 mt-4"
                                         >
                                             Dark Mode
-                                        </BetterTypography>
+                                        </Typography>
                                     </div>
                                 )}
 
@@ -180,13 +178,13 @@ export default function AddWallpaperModal({
                                                 "polygon(0 0, 0 0, 100% 100%, 0% 100%)",
                                         }}
                                     >
-                                        <BetterTypography
+                                        <Typography
                                             variant="sm"
                                             weight="medium"
-                                            className="text-muted-foreground ml-4 mb-4"
+                                            className="text-black/80 ml-4 mb-4"
                                         >
                                             Light Mode
-                                        </BetterTypography>
+                                        </Typography>
                                     </div>
                                 )}
                             </div>
@@ -202,9 +200,9 @@ export default function AddWallpaperModal({
                                     disabled={isUploading}
                                     className="flex-1"
                                 >
-                                    <BetterTypography variant="sm" weight="medium">
+                                    <Typography variant="sm" weight="medium">
                                         {lightImage ? "Change Light" : "Upload Light"}
-                                    </BetterTypography>
+                                    </Typography>
                                 </Button>
 
                                 <Button
@@ -217,9 +215,9 @@ export default function AddWallpaperModal({
                                     disabled={isUploading}
                                     className="flex-1"
                                 >
-                                    <BetterTypography variant="sm" weight="medium">
+                                    <Typography variant="sm" weight="medium">
                                         {darkImage ? "Change Dark" : "Upload Dark"}
-                                    </BetterTypography>
+                                    </Typography>
                                 </Button>
                             </div>
                         </>
@@ -227,17 +225,16 @@ export default function AddWallpaperModal({
 
                     <Button
                         type="button"
-                        variant="primary"
+                        variant="primary-active"
                         onClick={handleSave}
                         disabled={isUploading || !canSave}
                         className="w-full"
                     >
-                        <BetterTypography variant="sm" weight="medium">
+                        <Typography variant="sm" weight="medium">
                             {isUploading ? "Saving..." : "Save Wallpaper"}
-                        </BetterTypography>
+                        </Typography>
                     </Button>
                 </div>
-            </div>
-        </ModalWrapper>
+        </SettingModal>
     );
 }

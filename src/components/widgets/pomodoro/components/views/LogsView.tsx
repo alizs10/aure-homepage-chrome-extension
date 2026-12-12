@@ -1,7 +1,7 @@
 import { HistoryIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 import { PomodoroRepository } from '../../db/db';
 import { usePomodoro } from '../../hooks/usePomodoro';
 import type { DayLog, PomodoroHistoryEntry } from '../../types';
@@ -77,14 +77,14 @@ export default function LogsView() {
         return (
             <div className="flex-1 flex flex-col items-center justify-center gap-2 py-10 text-muted-foreground">
                 <HistoryIcon className="size-8 opacity-50" />
-                <BetterTypography variant="sm">No focus sessions logged yet.</BetterTypography>
+                <Typography variant="sm">No focus sessions logged yet.</Typography>
             </div>
         );
     }
 
     return (
         <div
-            className="flex-1 flex flex-col gap-4 overflow-y-auto scrollbar-none pr-1 -mr-1"
+            className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto scrollbar-none px-4 -mx-4 py-3 -my-3"
         >
             {!selectedDay ? (
                 <DayList days={daysArray} onSelectDay={setSelectedDate} formatDuration={formatDuration} />

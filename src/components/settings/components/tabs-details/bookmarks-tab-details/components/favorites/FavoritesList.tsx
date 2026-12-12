@@ -1,28 +1,30 @@
+import Favicon from '@/components/common/Favicon'
 import { useFavorites } from './hooks/useFavorites'
 import EditFavorite from './EditFavorite'
 import { OrderableList } from '../../OrderableList'
-import { BetterTypography } from '@/components/common/BetterTypography'
+import { Typography } from "@aure/ui/typography";
 
 export default function FavoritesList() {
-    // 🌟 Removed maxOrder from destructuring
     const { data, removeItem, sortUp, sortDown } = useFavorites()
 
     return (
         <OrderableList
             items={data}
-            // 🌟 Removed maxOrder prop
             onSortUp={sortUp}
             onSortDown={sortDown}
             onRemove={removeItem}
             removeToastMessage="Favorite deleted!"
             emptyMessage="Add your first favorite"
             renderLeft={(f, i) => (
-                <BetterTypography variant="sm" weight="medium" className="line-clamp-1">
-                    {i + 1}. {f.title}
-                    <span className="text-muted-foreground font-normal">
-                        {` (${f.url})`}
-                    </span>
-                </BetterTypography>
+                <div className="flex items-center gap-x-2 min-w-0">
+                    <Favicon url={f.url} className="size-4 rounded-sm shrink-0" />
+                    <Typography variant="sm" weight="medium" className="shrink-0 max-w-[50%] truncate">
+                        {i + 1}. {f.title}
+                    </Typography>
+                    <Typography variant="xs" className="text-muted-foreground truncate min-w-0 flex-1">
+                        ({f.url})
+                    </Typography>
+                </div>
             )}
             renderRight={(f) => <EditFavorite favorite={f} />}
         />

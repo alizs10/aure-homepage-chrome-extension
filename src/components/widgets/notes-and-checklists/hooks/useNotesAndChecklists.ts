@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import type { AdvancedNote, Checklist, NoteAndChecklist, TaskBlock } from '../types';
 import { useNotesAndChecklistsStore } from '../store';
 import { useSettingsStore } from '@/stores';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 
 export function useNotesAndChecklists() {
     // Select state slices

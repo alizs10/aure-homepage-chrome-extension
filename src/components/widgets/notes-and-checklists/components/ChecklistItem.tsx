@@ -1,5 +1,5 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Checkbox from "@/components/ui/Checkbox";
+import { Typography } from "@aure/ui/typography";
+import { Checkbox } from "@aure/ui/checkbox";
 import ItemFooter from "./ItemFooter";
 
 interface ChecklistItemProps {
@@ -23,14 +23,14 @@ export function ChecklistItem({
 
   return (
     <div className="flex-row-center gap-x-1 min-w-0">
-      <Checkbox checked={!!item.status} onChange={() => onChange(item.id)} />
-      <div className="rounded-3xl liquid-glass min-w-2/3 flex-1 px-4 py-2 flex flex-col gap-y-2">
-        <BetterTypography
+      <Checkbox size="md" checked={!!item.status} onChange={() => onChange(item.id)} />
+      <div className="rounded-3xl glass min-w-2/3 flex-1 px-4 py-2 flex flex-col gap-y-2">
+        <Typography
           className={`wrap-break-word ${item.status ? "line-through" : ""}`}
           variant="sm"
         >
           {content}
-        </BetterTypography>
+        </Typography>
         <ItemFooter date={date} edited={edited} />
       </div>
     </div>

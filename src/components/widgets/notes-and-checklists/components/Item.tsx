@@ -3,14 +3,14 @@ import { useState, type PropsWithChildren } from 'react';
 import { ChecklistItem } from './ChecklistItem';
 import { NoteItem } from './NoteItem';
 import { AdvancedNoteItem } from './AdvancedNoteItem';
-import Button from '../../../ui/Button';
+import { Button } from "@aure/ui/button";
 import { CopyCheckIcon, CopyIcon, EllipsisIcon, PenIcon, TrashIcon } from 'lucide-react';
 import { copyToClipboard } from '../../../../helpers';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { AdvancedNote, Checklist, NoteAndChecklist } from '../types';
 import { useNotesAndChecklists } from '../hooks/useNotesAndChecklists';
 import useClickOutside from '@/hooks/useOutsideClick';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 
 interface ItemProps {
     item: NoteAndChecklist
@@ -87,9 +87,9 @@ function WrapperWithOptions({ children, item, index }: PropsWithChildren & { ite
                             className={`absolute ${index > 1 ? 'bottom-full mb-1' : "top-full mt-1"} right-0 w-fit h-fit flex-col flex-center gap-1 z-50`}
                         >
                             <motion.div
-                                initial={{ x: 50 }}
+                                initial={{ x: 80 }}
                                 animate={{ x: 0 }}
-                                exit={{ x: 50 }}
+                                exit={{ x: 80 }}
                                 transition={{ delay: .2 }}
                             >
                                 <Button onClick={handleCopy} size='icon' variant='success'>
@@ -120,9 +120,9 @@ function WrapperWithOptions({ children, item, index }: PropsWithChildren & { ite
                             </motion.div>
 
                             <motion.div
-                                initial={{ x: 50 }}
+                                initial={{ x: 80 }}
                                 animate={{ x: 0 }}
-                                exit={{ x: 50 }}
+                                exit={{ x: 80 }}
                                 transition={{ delay: .1 }}
                             >
                                 <Button
@@ -138,9 +138,9 @@ function WrapperWithOptions({ children, item, index }: PropsWithChildren & { ite
                             </motion.div>
 
                             <motion.div
-                                initial={{ x: 50 }}
+                                initial={{ x: 80 }}
                                 animate={{ x: 0 }}
-                                exit={{ x: 50 }}
+                                exit={{ x: 80 }}
                                 transition={{ delay: 0 }}
                             >
                                 <Button

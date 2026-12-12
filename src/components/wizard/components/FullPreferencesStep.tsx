@@ -1,4 +1,4 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 import { ChooseTheme } from "./ChooseTheme";
 import { WallpapersSection } from "@/components/settings/components/tabs-details/preferences-tab-details/WallpapersSection";
 import WallpaperBrightnessSection from "@/components/settings/components/tabs-details/preferences-tab-details/WallpaperBrightnessSection";
@@ -43,9 +43,9 @@ export function FullPreferencesStep({
     <div className="flex flex-col gap-y-8 w-full p-5 sm:p-7">
       {/* Row 1: Theme Selection */}
       <div className="flex flex-col gap-y-2">
-        <BetterTypography as="h3" variant="md" weight="medium" className="px-1">
+        <Typography as="h3" variant="md" weight="medium" className="px-1">
           Choose Theme
-        </BetterTypography>
+        </Typography>
         <ChooseTheme
           value={theme}
           onChange={onThemeChange}

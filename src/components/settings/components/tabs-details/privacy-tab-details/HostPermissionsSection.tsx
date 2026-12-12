@@ -1,16 +1,25 @@
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
-import Toggle from "@/components/ui/Toggle";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "@aure/ui/accordion";
+import { Badge } from "@aure/ui/badge";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
 import { useHostPermissions, type HostPermissionItem } from "@/lib/browser";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
 import { ShieldIcon, ShieldOffIcon } from "lucide-react";
+import { SettingCard, SettingToggleRow } from "../../shared";
 
 export function HostPermissionsSection({
   hostPermissions,
   compactHeader = false,
+  collapsibleItems = false,
 }: {
   hostPermissions?: ReturnType<typeof useHostPermissions>;
   compactHeader?: boolean;
+  collapsibleItems?: boolean;
 } = {}) {
   const internalHostPermissions = useHostPermissions();
   const {
@@ -71,42 +80,44 @@ export function HostPermissionsSection({
     }
   };
 
+  const grantedCount = applicableItems.filter((item) => statusMap[item.id]).length;
+
   return (
     <div className="flex flex-col gap-y-2.5">
       {compactHeader ? (
-        <BetterTypography
+        <Typography
           variant="xs"
           weight="semibold"
           as="h3"
           className="text-muted-foreground uppercase tracking-wider px-1"
         >
           Host Permissions (External Network Access)
-        </BetterTypography>
+        </Typography>
       ) : (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-col gap-y-0.5">
-            <BetterTypography variant="md" weight="semibold" as="h3">
+            <Typography variant="md" weight="semibold" as="h3">
               Host Permissions (External Network Access)
-            </BetterTypography>
-            <BetterTypography variant="xs" className="text-muted-foreground">
+            </Typography>
+            <Typography variant="xs" className="text-muted-foreground">
               External requests are strictly limited to the services listed below
               for optional functionality.
-            </BetterTypography>
+            </Typography>
           </div>
         </div>
       )}
 
       {/* Notice when permissions are loaded */}
       {!isLoading && (
-        <div className="p-3.5 md:p-4 rounded-3xl liquid-glass flex flex-col gap-y-1">
-          <div className="flex justify-between items-center w-full gap-x-2">
-            <BetterTypography
+        <SettingCard className="gap-y-2">
+          <div className="flex flex-wrap justify-between items-center w-full gap-2">
+            <Typography
               variant="sm"
               weight="semibold"
               className="text-foreground"
             >
               External Permissions Notice
-            </BetterTypography>
+            </Typography>
 
             {allGranted ? (
               <Button
@@ -116,9 +127,9 @@ export function HostPermissionsSection({
                 leftIcon={<ShieldOffIcon className="size-3.5" />}
                 className="w-fit shrink-0"
               >
-                <BetterTypography variant="xs" weight="medium">
+                <Typography variant="xs" weight="medium">
                   Revoke All Permissions
-                </BetterTypography>
+                </Typography>
               </Button>
             ) : (
               <Button
@@ -128,60 +139,75 @@ export function HostPermissionsSection({
                 leftIcon={<ShieldIcon className="size-3.5" />}
                 className="w-fit shrink-0"
               >
-                <BetterTypography variant="xs" weight="medium">
+                <Typography variant="xs" weight="medium">
                   Grant All Permissions
-                </BetterTypography>
+                </Typography>
               </Button>
             )}
           </div>
-          <BetterTypography variant="xs" className="text-muted-foreground">
+          <Typography variant="xs" className="text-muted-foreground">
             External host permissions are optional. You can click{" "}
             <strong>Grant All Permissions</strong> to authorize them in one
             browser prompt, or toggle each service individually below.
-          </BetterTypography>
-        </div>
+          </Typography>
+        </SettingCard>
       )}
 
-      <div className="flex flex-col gap-y-2.5">
-        {applicableItems.map((item) => {
-          const isGranted = statusMap[item.id] ?? false;
-
-          return (
-            <div
-              key={item.id}
-              className="p-3.5 md:p-4 rounded-3xl liquid-glass flex flex-col gap-y-1"
-            >
-              <div className="flex-center-between gap-x-2">
-                <div className="flex-row-center gap-x-2 flex-wrap">
-                  <BetterTypography variant="sm" weight="semibold">
-                    {item.service}
-                  </BetterTypography>
-                  <span className="text-xs text-muted-foreground font-mono truncate">
-                    {item.displayHost}
-                  </span>
-                </div>
-                <div className="shrink-0 flex items-center">
-                  {isLoading ? (
-                    <div className="w-12 h-7 rounded-full bg-muted/40 animate-pulse" />
-                  ) : (
-                    <Toggle
-                      checked={isGranted}
-                      onCheckedChange={(checked) =>
-                        handleToggleItem(item, checked)
-                      }
-                      size="md"
-                    />
-                  )}
-                </div>
+      {collapsibleItems ? (
+        <Accordion className="w-full">
+          <AccordionItem value="host-permission-toggles">
+            <AccordionTrigger>
+              <div className="flex items-center gap-x-2 flex-wrap">
+                <Typography variant="sm" weight="semibold" as="span">
+                  Manage Individual Services
+                </Typography>
+                <Badge variant="secondary" size="xs">
+                  {grantedCount}/{applicableItems.length} granted
+                </Badge>
               </div>
-
-              <BetterTypography variant="xs" className="text-muted-foreground">
-                {item.description}
-              </BetterTypography>
-            </div>
-          );
-        })}
-      </div>
+            </AccordionTrigger>
+            <AccordionPanel>
+              <div className="flex flex-col divide-y divide-border/40 pt-1">
+                {applicableItems.map((item) => (
+                  <SettingToggleRow
+                    key={item.id}
+                    className="py-3 first:pt-1 last:pb-0"
+                    label={item.service}
+                    description={item.description}
+                    meta={
+                      <span className="text-xs text-muted-foreground font-mono truncate">
+                        {item.displayHost}
+                      </span>
+                    }
+                    checked={statusMap[item.id] ?? false}
+                    onCheckedChange={(checked) => handleToggleItem(item, checked)}
+                    loading={isLoading}
+                  />
+                ))}
+              </div>
+            </AccordionPanel>
+          </AccordionItem>
+        </Accordion>
+      ) : (
+        <div className="flex flex-col gap-y-2.5">
+          {applicableItems.map((item) => (
+            <SettingToggleRow
+              key={item.id}
+              asCard
+              label={item.service}
+              description={item.description}
+              meta={
+                <span className="text-xs text-muted-foreground font-mono truncate">
+                  {item.displayHost}
+                </span>
+              }
+              checked={statusMap[item.id] ?? false}
+              onCheckedChange={(checked) => handleToggleItem(item, checked)}
+              loading={isLoading}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

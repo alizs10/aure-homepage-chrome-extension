@@ -1,4 +1,4 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
+import { Typography } from "@aure/ui/typography";
 import { formatDate } from 'date-fns';
 import { useMemo } from 'react';
 
@@ -18,8 +18,8 @@ export default function ItemFooter({ date, edited }: ItemFooterProps) {
     }, [date]);
 
     return (
-        <BetterTypography className="wrap-break-word text-muted-foreground ml-auto" variant="10">
+        <Typography className="wrap-break-word text-muted-foreground ml-auto" variant="10">
             {edited && 'edited - '} {formattedDate}
-        </BetterTypography>
+        </Typography>
     )
 }

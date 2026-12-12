@@ -1,10 +1,10 @@
 import Favicon from "@/components/common/Favicon";
-import ModalHeader from "@/components/ui/modal/ModalHeader";
-import ModalWrapper from "@/components/ui/modal/ModalWrapper";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
 import type { MouseEvent } from "react";
 import type { Website } from "@/features/bookmarks";
-import { BetterTypography } from "@/components/common/BetterTypography";
-import Button from "@/components/ui/Button";
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
 import { isFirefox } from "@/lib/browser";
 import { useSettingsStore } from "@/stores";
 
@@ -33,9 +33,10 @@ export default function FolderModal({
     <ModalWrapper open={open} onClose={onClose}>
       <div
         onClick={stopPropagation}
-        className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[80vh] overflow-y-scroll scrollbar-none"
+        className="rounded-3xl glass w-full max-h-[80vh] flex flex-col overflow-hidden"
       >
-        <ModalHeader title={`${title}'s Folder`} onClose={onClose} />
+        <div className="flex-1 min-h-0 overflow-y-scroll scrollbar-none p-3 md:p-5 flex flex-col gap-4">
+          <ModalHeader title={`${title}'s Folder`} onClose={onClose} />
 
         <div className="grid grid-cols-6 gap-2">
           {websites.map((w) => (
@@ -59,14 +60,15 @@ export default function FolderModal({
                 </div>
               </Button>
 
-              <BetterTypography
+              <Typography
                 variant="xxs"
                 className="text-center truncate w-full"
               >
                 {w.title}
-              </BetterTypography>
+              </Typography>
             </div>
           ))}
+          </div>
         </div>
       </div>
     </ModalWrapper>

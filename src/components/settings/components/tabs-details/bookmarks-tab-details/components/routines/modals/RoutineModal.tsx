@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
-import Button from '@/components/ui/Button';
-import ModalHeader from '@/components/ui/modal/ModalHeader';
-import ModalWrapper from '@/components/ui/modal/ModalWrapper';
-import TextInput from '@/components/ui/TextInput';
+import { Button } from "@aure/ui/button";
+import { TextInput } from "@aure/ui/text-input";
+import { SettingModal } from "../../../../../shared";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 import { useRoutines } from '@/features/bookmarks';
 import { routineSchema, type RoutineFormValues } from '../validation/routine-schema';
 import type { Website } from '@/features/bookmarks';
@@ -75,15 +74,11 @@ export default function RoutineModal({ open, onClose, routine_id, init_value }: 
     };
 
     return (
-        <ModalWrapper open={open} onClose={onClose}>
-            <div
-                className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[80vh] overflow-y-scroll scrollbar-none"
-            >
-                <ModalHeader
-                    title={`${editing ? 'Update' : 'Add'} Routine`}
-                    onClose={onClose}
-                />
-
+        <SettingModal
+            open={open}
+            onClose={onClose}
+            title={`${editing ? 'Update' : 'Add'} Routine`}
+        >
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                     <TextInput
                         {...register('title')}
@@ -95,13 +90,14 @@ export default function RoutineModal({ open, onClose, routine_id, init_value }: 
 
                     <Button
                         type="submit"
+                        variant="primary-active"
+                        size="sm"
                         disabled={!isDirty || !isValid || isSubmitting}
                         className="w-full mt-2"
                     >
                         {editing ? 'Save Changes' : 'Create Routine'}
                     </Button>
                 </form>
-            </div>
-        </ModalWrapper>
+        </SettingModal>
     );
 }

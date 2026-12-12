@@ -1,6 +1,6 @@
 import { CalendarPlusIcon } from 'lucide-react';
 import { useState } from 'react';
-import Button from '../../../ui/Button';
+import { Button } from "@aure/ui/button";
 import CalendarNoteModal from '../modals/CalendarNoteModal';
 
 export default function NewCalendarNote() {
@@ -15,12 +15,11 @@ export default function NewCalendarNote() {
     return (
         <>
             <Button
-                size="icon-sm"
-                className="h-full"
+                size="icon-xs"
                 variant="ghost"
                 onClick={toggle}
             >
-                <CalendarPlusIcon className="size-4" />
+                <CalendarPlusIcon className="size-3.5" />
 
             </Button>
 

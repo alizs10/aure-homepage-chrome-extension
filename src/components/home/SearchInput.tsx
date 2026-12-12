@@ -1,7 +1,7 @@
 import { SearchIcon, TerminalIcon } from "lucide-react";
 import { useState, useRef, useEffect, type ChangeEvent } from "react";
-import Button from "../ui/Button";
-import TextInput from "../ui/TextInput";
+import { Button } from "@aure/ui/button";
+import { TextInput } from "@aure/ui/text-input";
 import { getDestination } from "./helpers/search";
 import Suggestions, { type Suggestion } from "./Suggestions";
 import { commands } from "@/lib/commands";

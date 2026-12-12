@@ -1,7 +1,7 @@
 import Favicon from "@/components/common/Favicon";
-import { ItemTooltip } from "@/components/common/ItemTooltip";
+import { ItemTooltip } from "@aure/ui/item-tooltip";
 import { useFavorites } from "@/features/bookmarks";
-import Button from "@/components/ui/Button";
+import { Button } from "@aure/ui/button";
 import { isFirefox } from "@/lib/browser";
 import { useSettingsStore } from "@/stores";
 

@@ -1,5 +1,5 @@
-import Button from '@/components/ui/Button'
-import Popup from '@/components/ui/Popup'
+import { Button } from "@aure/ui/button";
+import { Popup } from "@aure/ui/popup";
 import { MegaphoneIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {

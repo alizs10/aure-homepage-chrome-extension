@@ -1,15 +1,15 @@
-import { BetterTypography } from '@/components/common/BetterTypography';
-import Button from '@/components/ui/Button';
-import Dropdown from '@/components/ui/Dropdown';
-import LabelInput from '@/components/ui/LabelInput';
-import ModalHeader from '@/components/ui/modal/ModalHeader';
-import ModalWrapper from '@/components/ui/modal/ModalWrapper';
-import TextInput from '@/components/ui/TextInput';
-import ColorPicker from '@/components/ui/ColorPicker';
+import { Typography } from "@aure/ui/typography";
+import { Button } from "@aure/ui/button";
+import { Dropdown } from "@aure/ui/dropdown";
+import { LabelInput } from "@aure/ui/label-input";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
+import { TextInput } from "@aure/ui/text-input";
+import { ColorPicker } from "@aure/ui/color-picker";
 import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useProgresses } from '../hooks/useProgresses';
-import { toast } from '@/stores/useToastStore';
+import { toast } from "@aure/ui/toast";
 import type { Progress, Priority, ProgressColor, InteractionMode } from '../types';
 import { accentOptions } from '@/types/settings';
 import { useMemo } from 'react';
@@ -103,7 +103,8 @@ export default function ProgressModal({ open, onClose, progress }: ProgressModal
 
     return (
         <ModalWrapper open={open} onClose={onClose}>
-            <div className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-4 w-full max-h-[85vh] overflow-y-auto scrollbar-none">
+            <div className="rounded-3xl glass flex flex-col w-full max-h-[85vh] overflow-hidden">
+                <div className="flex-1 min-h-0 p-3 md:p-5 flex flex-col gap-4 overflow-y-auto scrollbar-none">
                 <ModalHeader title={isEditing ? "Edit Progress" : "New Progress"} onClose={onClose} />
 
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-y-6">
@@ -112,12 +113,12 @@ export default function ProgressModal({ open, onClose, progress }: ProgressModal
                     <div className="flex flex-col gap-y-4">
 
                         <div className="flex flex-col gap-y-1.5">
-                            <BetterTypography variant="xs" weight="medium">Title</BetterTypography>
+                            <Typography variant="xs" weight="medium">Title</Typography>
                             <TextInput {...register("title")} placeholder="e.g., Launch Website" error={errors.title?.message as string} />
                         </div>
 
                         <div className="flex flex-col gap-y-1.5">
-                            <BetterTypography variant="xs" weight="medium">Label</BetterTypography>
+                            <Typography variant="xs" weight="medium">Label</Typography>
                             <Controller
                                 name="label"
                                 control={control}
@@ -135,7 +136,7 @@ export default function ProgressModal({ open, onClose, progress }: ProgressModal
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="flex flex-col gap-y-1.5">
-                                <BetterTypography variant="xs" weight="medium">Priority</BetterTypography>
+                                <Typography variant="xs" weight="medium">Priority</Typography>
                                 <Controller name="priority" control={control} render={({ field }) => (
                                     <Dropdown
                                         value={field.value}
@@ -148,7 +149,7 @@ export default function ProgressModal({ open, onClose, progress }: ProgressModal
                                 )} />
                             </div>
                             <div className="flex flex-col gap-y-1.5">
-                                <BetterTypography variant="xs" weight="medium">Deadline (Optional)</BetterTypography>
+                                <Typography variant="xs" weight="medium">Deadline (Optional)</Typography>
                                 <TextInput type="date" {...register("deadline")} />
                             </div>
                         </div>
@@ -158,19 +159,19 @@ export default function ProgressModal({ open, onClose, progress }: ProgressModal
                     <div className="flex flex-col gap-y-4">
 
                         <div className="flex flex-col gap-y-1.5">
-                            <BetterTypography variant="xs" weight="medium">Color</BetterTypography>
+                            <Typography variant="xs" weight="medium">Color</Typography>
                             <Controller name="color" control={control} render={({ field }) => (
                                 <ColorPicker options={colorOptions} selectedId={field.value} onSelect={field.onChange} />
                             )} />
                         </div>
 
                         <div className="flex flex-col gap-y-1.5">
-                            <BetterTypography variant="xs" weight="medium">Interaction Mode</BetterTypography>
+                            <Typography variant="xs" weight="medium">Interaction Mode</Typography>
                             <Controller
                                 name="interactionMode"
                                 control={control}
                                 render={({ field }) => (
-                                    <div className="flex gap-x-1 p-1 liquid-glass rounded-3xl">
+                                    <div className="flex gap-x-1 p-1 glass rounded-3xl">
                                         <Button
                                             type="button"
                                             size="sm"
@@ -198,7 +199,7 @@ export default function ProgressModal({ open, onClose, progress }: ProgressModal
                     {/* 🌟 Section 3: Steps */}
                     <div className="flex flex-col gap-y-3">
                         <div className="flex-center-between">
-                            <BetterTypography variant="xs" weight="semibold" className="text-muted-foreground">Steps</BetterTypography>
+                            <Typography variant="xs" weight="semibold" className="text-muted-foreground">Steps</Typography>
                             <Button type="button" variant="ghost" size="sm" onClick={handleAddStep}>
                                 <PlusIcon className="size-3.5 mr-1" /> Add Step
                             </Button>
@@ -206,8 +207,8 @@ export default function ProgressModal({ open, onClose, progress }: ProgressModal
 
                         {fields.length === 0 ? (
                             <div className="text-center py-6 flex flex-col">
-                                <BetterTypography variant="sm" className="text-muted-foreground">No steps added.</BetterTypography>
-                                <BetterTypography variant="xs" className="text-muted-foreground mt-1">This will act as a single task.</BetterTypography>
+                                <Typography variant="sm" className="text-muted-foreground">No steps added.</Typography>
+                                <Typography variant="xs" className="text-muted-foreground mt-1">This will act as a single task.</Typography>
                             </div>
                         ) : (
                             <div className="flex flex-col gap-y-2 max-h-48 overflow-y-auto scrollbar-hide">
@@ -243,6 +244,7 @@ export default function ProgressModal({ open, onClose, progress }: ProgressModal
                         <Button type="submit" variant="primary">{isEditing ? "Save" : "Create"}</Button>
                     </div>
                 </form>
+                </div>
             </div>
         </ModalWrapper>
     );

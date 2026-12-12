@@ -1,7 +1,7 @@
-import { BetterTypography } from '@/components/common/BetterTypography'
-import Badge from '@/components/ui/Badge'
-import ModalHeader from '@/components/ui/modal/ModalHeader'
-import ModalWrapper from '@/components/ui/modal/ModalWrapper'
+import { Typography } from "@aure/ui/typography";
+import { Badge } from "@aure/ui/badge";
+import { ModalHeader } from "@aure/ui/modal";
+import { ModalWrapper } from "@aure/ui/modal";
 import type { ChangelogEntry } from '@/lib/changelog'
 import { formatDisplayDate } from '@/helpers/date'
 
@@ -18,7 +18,8 @@ export default function UpdateDetailModal({ entry, onClose, isLatest }: UpdateDe
             onClose={onClose}
             className="max-w-4/5 sm:max-w-xl"
         >
-            <div className="rounded-3xl liquid-glass p-3 md:p-5 flex flex-col gap-5 w-full max-h-[80vh] overflow-y-auto scrollbar-none">
+            <div className="rounded-3xl glass flex flex-col w-full max-h-[80vh] overflow-hidden">
+                <div className="flex-1 min-h-0 p-3 md:p-5 flex flex-col gap-5 overflow-y-auto scrollbar-none">
                 <ModalHeader
                     title={`Release v${entry?.version ?? ''}`}
                     onClose={onClose}
@@ -34,15 +35,15 @@ export default function UpdateDetailModal({ entry, onClose, isLatest }: UpdateDe
                                 </Badge>
                             )}
                             {entry.date && (
-                                <BetterTypography variant="xs" className="text-muted-foreground">
+                                <Typography variant="xs" className="text-muted-foreground">
                                     {formatDisplayDate(entry.date)}
-                                </BetterTypography>
+                                </Typography>
                             )}
                         </div>
 
-                        <BetterTypography variant="xl" weight="bold">
+                        <Typography variant="xl" weight="bold">
                             {entry.title}
-                        </BetterTypography>
+                        </Typography>
 
                         {/* 🌟 Full markdown content with scoped styles */}
                         <div
@@ -51,6 +52,7 @@ export default function UpdateDetailModal({ entry, onClose, isLatest }: UpdateDe
                         />
                     </>
                 )}
+                </div>
             </div>
         </ModalWrapper>
     )

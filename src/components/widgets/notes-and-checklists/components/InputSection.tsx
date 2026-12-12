@@ -1,12 +1,12 @@
 // components/notes-and-checklists/InputSection.tsx
-import { BetterTypography } from "@/components/common/BetterTypography";
+import { Typography } from "@aure/ui/typography";
 import { PenLineIcon, SendIcon, XIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "@/stores/useToastStore";
+import { toast } from "@aure/ui/toast";
 import { sliceText } from "../../../../helpers";
-import Button from "../../../ui/Button";
-import TextInput from "../../../ui/TextInput";
-import TextArea from "../../../ui/TextArea";
+import { Button } from "@aure/ui/button";
+import { TextInput } from "@aure/ui/text-input";
+import { TextArea } from "@aure/ui/text-area";
 import { useNotesAndChecklists } from "../hooks/useNotesAndChecklists";
 import type { AdvancedNote } from "../types";
 
@@ -239,19 +239,19 @@ export function InputSection() {
   };
 
   return (
-    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-y-2 p-5">
+    <div className="absolute inset-x-0 bottom-0 z-60 flex flex-col gap-y-2 p-5 glass-overlay">
       {editable && editableContent && (
         <div className="flex-row-center gap-x-2">
           <div
             role="div"
-            className="size-10 min-w-10 rounded-3xl liquid-glass flex-center"
+            className="size-10 min-w-10 rounded-3xl glass flex-center"
           >
             <PenLineIcon className="size-5" />
           </div>
-          <div className="rounded-3xl liquid-glass flex-1 px-4 py-2">
-            <BetterTypography variant="xs">
+          <div className="rounded-3xl glass flex-1 px-4 py-2">
+            <Typography variant="xs">
               {sliceText(editableContent, 20)}
-            </BetterTypography>
+            </Typography>
           </div>
           <Button
             variant="destructive"
@@ -288,7 +288,7 @@ export function InputSection() {
             />
           )}
         </div>
-        <Button size="icon" className="h-10 min-h-10" onClick={handler}>
+        <Button size="icon" className="h-10 min-h-10 glass-overlay" onClick={handler}>
           <SendIcon className="size-4" />
         </Button>
       </div>
