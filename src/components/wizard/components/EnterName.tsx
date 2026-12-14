@@ -29,6 +29,7 @@ export function EnterName({
           placeholder="Enter your name or nickname..."
           className="text-base py-3 px-4 text-center"
           error={errors.name?.message}
+          errorClassName="text-center"
           onKeyDown={(e) => {
             if (e.code === "Enter") {
               e.preventDefault();

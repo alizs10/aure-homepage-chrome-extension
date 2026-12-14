@@ -1,4 +1,5 @@
-import type { Accent, BlurSize, SearchEngineId, Theme } from "@/types";
+import type { Accent, SearchEngineId, Theme } from "@/types";
+import type { StyleValues } from "@/components/settings/components/tabs-details/preferences-tab-details/StyleSection";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import type { WizardFormValues } from "./validation/wizard-schema";
 import { EnterName } from "./components/EnterName";
@@ -13,18 +14,18 @@ export interface WizardContentProps {
     theme: Theme;
     wallpaper: string;
     wallpaperBrightness: string;
-    wallpaperBlur: string;
     accent: Accent;
-    blur: BlurSize;
+    styleValues: StyleValues;
     searchEngine: SearchEngineId | string;
+    openSearchInNewTab: boolean;
     enableIpChecker: boolean;
     onThemeChange: (theme: Theme) => void;
     onWallpaperChange: (id: string) => void;
     onBrightnessChange: (brightness: string) => void;
-    onWallpaperBlurChange: (blur: string) => void;
     onAccentChange: (accent: Accent) => void;
-    onBlurChange: (blur: BlurSize) => void;
+    onStyleUpdate: (updates: Partial<StyleValues>) => void;
     onSearchEngineChange: (engineId: SearchEngineId) => void;
+    onToggleOpenSearchInNewTab: (enabled: boolean) => void;
     onToggleIpChecker: (enabled: boolean) => void;
     onNext: () => void;
 }
@@ -36,18 +37,18 @@ export function WizardContent({
     theme,
     wallpaper,
     wallpaperBrightness,
-    wallpaperBlur,
     accent,
-    blur,
+    styleValues,
     searchEngine,
+    openSearchInNewTab,
     enableIpChecker,
     onThemeChange,
     onWallpaperChange,
     onBrightnessChange,
-    onWallpaperBlurChange,
     onAccentChange,
-    onBlurChange,
+    onStyleUpdate,
     onSearchEngineChange,
+    onToggleOpenSearchInNewTab,
     onToggleIpChecker,
     onNext,
 }: WizardContentProps) {
@@ -69,12 +70,10 @@ export function WizardContent({
                     onWallpaperChange={onWallpaperChange}
                     wallpaperBrightness={wallpaperBrightness}
                     onWallpaperBrightnessChange={onBrightnessChange}
-                    wallpaperBlur={wallpaperBlur}
-                    onWallpaperBlurChange={onWallpaperBlurChange}
                     accent={accent}
                     onAccentChange={onAccentChange}
-                    blur={blur}
-                    onBlurChange={onBlurChange}
+                    styleValues={styleValues}
+                    onUpdateStyle={onStyleUpdate}
                 />
             );
         case 3:
@@ -82,6 +81,8 @@ export function WizardContent({
                 <ChooseSearchEngine
                     value={searchEngine}
                     onChange={onSearchEngineChange}
+                    openInNewTab={openSearchInNewTab}
+                    onToggleOpenInNewTab={onToggleOpenSearchInNewTab}
                 />
             );
         case 4:

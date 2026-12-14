@@ -3,7 +3,7 @@ import { STEPS } from "../constants/steps";
 
 export function WizardStepper({ currentStep }: { currentStep: number }) {
     return (
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-border/40 select-none">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full glass select-none">
             <Typography variant="xs" className="text-muted-foreground font-medium whitespace-nowrap">
                 Step <span className="text-foreground font-semibold">{currentStep}</span> of {STEPS.length}
             </Typography>
@@ -16,13 +16,12 @@ export function WizardStepper({ currentStep }: { currentStep: number }) {
                     return (
                         <div
                             key={step.id}
-                            className={`h-1.5 rounded-full transition-all duration-300 ${
-                                active
-                                    ? "w-3.5 bg-primary"
-                                    : completed
+                            className={`h-1.5 rounded-full transition-all duration-300 ${active
+                                ? "w-3.5 bg-primary"
+                                : completed
                                     ? "w-1.5 bg-primary/60"
                                     : "w-1.5 bg-muted-foreground/30"
-                            }`}
+                                }`}
                         />
                     );
                 })}

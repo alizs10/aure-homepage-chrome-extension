@@ -1,6 +1,12 @@
 import { Typography } from "@aure/ui/typography";
+import { toast } from "@aure/ui/toast";
+import { useHostPermissions } from "@/lib/browser";
+import {
+  SettingCard,
+  SettingSection,
+  SettingToggleRow,
+} from "@/components/settings/components/shared";
 import { HostPermissionsSection } from "@/components/settings/components/tabs-details/privacy-tab-details/HostPermissionsSection";
-import { Toggle } from "@aure/ui/toggle";
 
 export function PrivacyAndPermissions({
   enableIpChecker,
@@ -9,73 +15,63 @@ export function PrivacyAndPermissions({
   enableIpChecker?: boolean;
   onToggleIpChecker: (enabled: boolean) => void;
 }) {
+  const hostPermissions = useHostPermissions();
+  const { statusMap, applicableItems, requestItem } = hostPermissions;
+
+  const handleToggleIpChecker = async (checked: boolean) => {
+    if (checked) {
+      const ipItem = applicableItems.find((item) => item.id === "ip-checker");
+      if (ipItem && !statusMap[ipItem.id]) {
+        const granted = await requestItem(ipItem);
+        if (!granted) {
+          toast.warning(
+            "IP checker requires permission to query GeoJS & ipwho.is",
+          );
+          return;
+        }
+      }
+    }
+
+    onToggleIpChecker(checked);
+  };
+
   return (
-    <div className="flex flex-col gap-y-7 w-full p-5 sm:p-7">
+    <div className="flex flex-col gap-y-8 w-full p-5 sm:p-7">
       {/* 1. Privacy Guarantee */}
-      <div className="flex flex-col gap-y-2.5">
+      <SettingCard className="gap-y-1">
+        <Typography
+          variant="sm"
+          weight="semibold"
+          className="text-success"
+        >
+          Privacy-First &amp; Completely Local
+        </Typography>
         <Typography
           variant="xs"
-          weight="semibold"
-          as="h3"
-          className="text-muted-foreground uppercase tracking-wider px-1"
+          className="text-muted-foreground leading-relaxed"
         >
-          Privacy Guarantee
+          Aure Homepage does not collect analytics, logs, or telemetry. All
+          your bookmarks, notes, widgets, and preferences stay strictly inside
+          your local browser.
         </Typography>
+      </SettingCard>
 
-        <div className="relative z-0 p-3.5 md:p-4 rounded-3xl flex flex-col gap-y-1">
-          <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
-          <Typography
-            variant="sm"
-            weight="semibold"
-            className="text-success"
-          >
-            Privacy-First & Completely Local
-          </Typography>
-          <Typography
-            variant="xs"
-            className="text-muted-foreground leading-relaxed"
-          >
-            Aure Homepage does not collect analytics, logs, or telemetry. All
-            your bookmarks, notes, widgets, and preferences stay strictly inside
-            your local browser.
-          </Typography>
-        </div>
-      </div>
+      {/* 2. Optional Public IP Checker */}
+      <SettingSection title="Network & IP Indicator">
+        <SettingToggleRow
+          asCard
+          label="Enable Public IP Address Checker"
+          description="Displays your public IP address and country flag alongside the network status in the top bar. You can turn this on or off anytime."
+          checked={enableIpChecker ?? false}
+          onCheckedChange={handleToggleIpChecker}
+        />
+      </SettingSection>
 
-      {/* 2. Optional Host Permissions */}
-      <HostPermissionsSection compactHeader />
-
-      {/* 3. Optional Public IP Checker */}
-      <div className="flex flex-col gap-y-2.5">
-        <Typography
-          variant="xs"
-          weight="semibold"
-          as="h3"
-          className="text-muted-foreground uppercase tracking-wider px-1"
-        >
-          Network & IP Indicator
-        </Typography>
-
-        <div className="relative z-0 p-3.5 md:p-4 rounded-3xl flex flex-col gap-y-1">
-          <div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />
-          <div className="flex-center-between gap-x-4">
-            <Typography variant="sm" weight="semibold">
-              Public IP Address Indicator
-            </Typography>
-
-            <Toggle
-              checked={enableIpChecker ?? false}
-              onCheckedChange={onToggleIpChecker}
-              size="md"
-            />
-          </div>
-
-          <Typography variant="xs" className="text-muted-foreground">
-            Displays your public IP address and country flag alongside the
-            network status in the top bar. You can turn this on or off anytime.
-          </Typography>
-        </div>
-      </div>
+      {/* 3. Optional Host Permissions */}
+      <HostPermissionsSection
+        hostPermissions={hostPermissions}
+        collapsibleItems
+      />
     </div>
   );
 }

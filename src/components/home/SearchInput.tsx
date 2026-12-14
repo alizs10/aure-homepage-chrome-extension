@@ -318,7 +318,7 @@ export default function SearchInput() {
         </motion.div>
 
         <div className="z-30 shrink-0">
-          <Button onClick={handleSearch} size="icon" className="ml-2 h-full">
+          <Button onClick={handleSearch} size="icon" className="ml-2 h-full min-w-fit rounded-3xl">
             {isCommandMode ? (
               <TerminalIcon className="size-5 md:size-6 lg:size-7" />
             ) : (

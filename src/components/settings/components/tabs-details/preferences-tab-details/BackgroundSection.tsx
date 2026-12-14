@@ -15,11 +15,32 @@ import {
 } from "@/lib/surface-style";
 import { SettingOptionGroup } from "../../shared";
 
-export default function BackgroundSection({ mode }: { mode?: UIStyle } = {}) {
+export interface BackgroundSectionProps {
+    mode?: UIStyle;
+    uiStyle?: UIStyle;
+    glassBgColor?: string;
+    glassBgOpacity?: number;
+    solidBgColor?: string;
+    onUpdate?: (updates: {
+        glass_bg_color?: string;
+        glass_bg_opacity?: number;
+        solid_bg_color?: string;
+    }) => void;
+}
+
+export default function BackgroundSection({
+    mode,
+    uiStyle: controlledUiStyle,
+    glassBgColor,
+    glassBgOpacity,
+    solidBgColor,
+    onUpdate,
+}: BackgroundSectionProps = {}) {
     const { settings, update } = useSettingsStore();
     const { resolvedTheme } = useTheme();
 
-    const activeUiStyle = settings?.ui_style ?? "glass";
+    const isControlled = onUpdate !== undefined;
+    const activeUiStyle = controlledUiStyle ?? settings?.ui_style ?? "glass";
     const uiStyle = mode ?? activeUiStyle;
     const isSolid = uiStyle === "solid";
     const isActiveMode = uiStyle === activeUiStyle;
@@ -27,8 +48,11 @@ export default function BackgroundSection({ mode }: { mode?: UIStyle } = {}) {
     const [draftAlpha, setDraftAlpha] = useState<number | null>(null);
     const commitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const activeColorId = isSolid ? settings?.solid_bg_color : settings?.glass_bg_color;
-    const glassAlpha = draftAlpha ?? settings?.glass_bg_opacity ?? DEFAULT_GLASS_BG_OPACITY;
+    const activeColorId = isSolid
+        ? (isControlled ? solidBgColor : settings?.solid_bg_color)
+        : (isControlled ? glassBgColor : settings?.glass_bg_color);
+    const currentGlassOpacity = isControlled ? glassBgOpacity : settings?.glass_bg_opacity;
+    const glassAlpha = draftAlpha ?? currentGlassOpacity ?? DEFAULT_GLASS_BG_OPACITY;
 
     useEffect(() => {
         return () => {
@@ -46,14 +70,15 @@ export default function BackgroundSection({ mode }: { mode?: UIStyle } = {}) {
         if (commitTimerRef.current) clearTimeout(commitTimerRef.current);
         setDraftAlpha(null);
 
+        const applyUpdate = onUpdate ?? update;
         if (isSolid) {
-            void update({ solid_bg_color: colorId });
+            void applyUpdate({ solid_bg_color: colorId });
         } else {
-            void update({
+            void applyUpdate({
                 glass_bg_color: colorId,
                 glass_bg_opacity: colorId
-                    ? (settings?.glass_bg_opacity ?? DEFAULT_GLASS_BG_OPACITY)
-                    : settings?.glass_bg_opacity,
+                    ? (currentGlassOpacity ?? DEFAULT_GLASS_BG_OPACITY)
+                    : currentGlassOpacity,
             });
         }
     };
@@ -61,10 +86,17 @@ export default function BackgroundSection({ mode }: { mode?: UIStyle } = {}) {
     const handleOpacityChange = (val: number) => {
         setDraftAlpha(val);
         if (isActiveMode) {
+            const resolvedColor = isControlled ? glassBgColor : settings?.glass_bg_color;
             const hex =
-                resolveSurfaceBgHex(settings?.glass_bg_color, resolvedTheme) ??
+                resolveSurfaceBgHex(resolvedColor, resolvedTheme) ??
                 DEFAULT_GLASS_BG_HEX;
             applyGlassCssImmediate(hex, val);
+        }
+
+        if (isControlled) {
+            onUpdate({ glass_bg_opacity: val });
+            setDraftAlpha(null);
+            return;
         }
 
         if (commitTimerRef.current) clearTimeout(commitTimerRef.current);

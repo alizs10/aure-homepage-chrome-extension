@@ -16,6 +16,7 @@ import { sliceText } from "@/helpers";
 import { useFavoritesStore, useFoldersStore } from "@/features/bookmarks";
 import { isValidUrl } from "./helpers/search";
 import type { ComponentProps } from "react";
+import { cn } from "@/lib/util";
 import { useSettingsStore } from "@/stores";
 import {
   getSearchEngine,
@@ -29,14 +30,14 @@ export interface Suggestion {
   label: string;
   description?: string;
   source:
-    | "google"
-    | "top-sites"
-    | "command"
-    | "history"
-    | "favorite"
-    | "folder"
-    | "direct"
-    | "engine";
+  | "google"
+  | "top-sites"
+  | "command"
+  | "history"
+  | "favorite"
+  | "folder"
+  | "direct"
+  | "engine";
 }
 
 const BADGE_CONFIG: Record<
@@ -152,6 +153,13 @@ export default function Suggestions({
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const updateScrollState = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    setIsScrolled(el.scrollTop > 4);
+  }, []);
 
   const folderWebsites = useMemo(() => {
     const sites: { url: string; title: string; folderTitle: string }[] = [];
@@ -523,6 +531,13 @@ export default function Suggestions({
 
   const suggestions = useMemo(() => {
     if (isCommandMode || isEngineMode) {
+      if (isEngineMode && targetEngine && parsedEngine.hasSpace && parsedEngine.query) {
+        const engineQuery = parsedEngine.query.toLowerCase().trim();
+        const filteredEngineSuggestions = engineSuggestions.filter(
+          (s) => s.label.toLowerCase().trim() !== engineQuery,
+        );
+        return [...localSuggestions, ...filteredEngineSuggestions];
+      }
       return [...localSuggestions, ...engineSuggestions];
     }
 
@@ -556,8 +571,13 @@ export default function Suggestions({
     const seenUrls = new Set<string>();
     const ranked: Suggestion[] = [];
 
+    const hasDirectUrl = localSuggestions.some((s) => s.source === "direct");
+
     for (const item of allCandidates) {
       if (item.source === "google") {
+        if (!hasDirectUrl && item.label.toLowerCase().trim() === query) {
+          continue;
+        }
         ranked.push(item);
         continue;
       }
@@ -573,11 +593,27 @@ export default function Suggestions({
       ranked.push(item);
     }
 
+    if (!hasDirectUrl) {
+      const typedSuggestion: Suggestion = {
+        id: "direct-search",
+        url: activeEngine.queryUrl(rawQuery),
+        label: rawQuery,
+        description: activeEngine.queryUrl(rawQuery),
+        source: "google",
+      };
+      return [typedSuggestion, ...ranked];
+    }
+
     return ranked;
   }, [
     isCommandMode,
     isEngineMode,
+    targetEngine,
+    parsedEngine.hasSpace,
+    parsedEngine.query,
     query,
+    rawQuery,
+    activeEngine,
     localSuggestions,
     historySuggestions,
     engineSuggestions,
@@ -613,6 +649,10 @@ export default function Suggestions({
     targetEngine,
     searchValue,
   ]);
+
+  useEffect(() => {
+    updateScrollState();
+  }, [suggestions, updateScrollState]);
 
   useEffect(() => {
     if (selectedIndex >= 0) {
@@ -681,8 +721,8 @@ export default function Suggestions({
   if (suggestions.length === 0) {
     return (
       <div className="absolute top-full left-0 right-0 px-4 md:px-8 lg:px-10 mt-4 z-50">
-        <div className="rounded-3xl glass bg-background/80! overflow-clip">
-          <div className="p-4 app-blur bg-background/30 z-10">
+        <div className="rounded-3xl glass overflow-clip">
+          <div className="p-4 z-10">
             <Typography variant="md" weight="medium">
               {headerTitle}
             </Typography>
@@ -720,12 +760,19 @@ export default function Suggestions({
 
   return (
     <div className="absolute top-full left-0 right-0 px-4 md:px-8 lg:px-10 mt-4 z-50">
-      <div className="rounded-3xl glass bg-background/80! overflow-clip">
+      <div className="rounded-3xl glass overflow-clip">
         <div
           ref={scrollContainerRef}
+          onScroll={updateScrollState}
           className="flex flex-col max-h-[calc(50vh-3rem)] overflow-y-scroll rounded-3xl scrollbar-none"
         >
-          <div className="p-4 app-blur bg-background/30 z-10">
+          <div
+            className={cn(
+              "p-4 z-10 sticky top-0 rounded-t-3xl transition-colors",
+              isScrolled &&
+                "bg-gradient-to-b from-background/70 via-background/40 to-transparent",
+            )}
+          >
             <Typography variant="md" weight="medium">
               {headerTitle}
             </Typography>

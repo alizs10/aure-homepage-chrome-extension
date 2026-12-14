@@ -76,13 +76,12 @@ export function WizardWelcome({ onStartNew }: WizardWelcomeProps) {
 
       {/* Choice Boxes: Google Drive & Backup */}
       <div
-        className={`grid grid-cols-1 ${
-          hasGoogleClientId ? "md:grid-cols-2" : "max-w-md"
-        } gap-5 w-full`}
+        className={`grid grid-cols-1 ${hasGoogleClientId ? "md:grid-cols-2" : "max-w-md"
+          } gap-5 w-full`}
       >
         {/* Box 1: Sync from Google Drive */}
         {hasGoogleClientId && (
-          <div className="p-6 rounded-3xl glass border border-border/40 flex flex-col justify-between gap-y-6 h-full">
+          <div className="p-6 rounded-3xl glass flex flex-col justify-between gap-y-6 h-full">
             <div className="flex flex-col gap-y-3">
               <div className="size-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
                 <CloudIcon className="size-5" />
@@ -123,7 +122,7 @@ export function WizardWelcome({ onStartNew }: WizardWelcomeProps) {
         )}
 
         {/* Box 2: Restore from Backup */}
-        <div className="p-6 rounded-3xl glass border border-border/40 flex flex-col justify-between gap-y-6 h-full">
+        <div className="p-6 rounded-3xl glass flex flex-col justify-between gap-y-6 h-full">
           <div className="flex flex-col gap-y-3">
             <div className="size-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
               <UploadIcon className="size-5" />

@@ -60,8 +60,8 @@ export function ChooseTheme({
         !activeWallpaperId || activeWallpaperId === "default"
             ? DEFAULT_WALLPAPERS[0]
             : BUILTIN_WALLPAPERS.find((w) => w.id === activeWallpaperId) ??
-              customWallpapers.find((w) => w.id === activeWallpaperId) ??
-              DEFAULT_WALLPAPERS[0];
+            customWallpapers.find((w) => w.id === activeWallpaperId) ??
+            DEFAULT_WALLPAPERS[0];
 
     const lightVariant =
         activeWallpaper?.variants.light ||
@@ -100,11 +100,10 @@ export function ChooseTheme({
                                 onChange(theme.id);
                             }
                         }}
-                        className={`${
-                            isSelected
-                                ? "outline-primary"
-                                : "outline-transparent hover:outline-primary focus-visible:outline-primary"
-                        } outline-2 p-1 rounded-[28px] cursor-pointer transition-all`}
+                        className={`${isSelected
+                            ? "outline-primary"
+                            : "outline-transparent hover:outline-primary focus-visible:outline-primary"
+                            } outline-2 p-1 rounded-[28px] cursor-pointer transition-all`}
                     >
                         <div className="relative group aspect-video rounded-3xl overflow-hidden cursor-pointer border border-border/40 flex items-center justify-center bg-secondary/50">
                             {/* Theme Background Variants */}
@@ -175,16 +174,15 @@ export function ChooseTheme({
                             )}
 
                             {/* Theme Label Badge with Icon */}
-                            <div className="absolute bottom-2 left-2 pointer-events-none">
+                            <div className="absolute bottom-3 left-3 pointer-events-none">
                                 <Badge
                                     size="sm"
                                     variant="secondary"
+                                    surfaceStyle="solid"
                                     className="text-foreground"
+                                    leftIcon={<Icon />}
                                 >
-                                    <span className="inline-flex items-center gap-1.5">
-                                        <Icon className="size-3.5 shrink-0" />
-                                        <span>{theme.label}</span>
-                                    </span>
+                                    {theme.label}
                                 </Badge>
                             </div>
                         </div>

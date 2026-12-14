@@ -1,11 +1,13 @@
 import { Typography } from "@aure/ui/typography";
+import { SettingSection } from "@/components/settings/components/shared";
 import { ChooseTheme } from "./ChooseTheme";
 import { WallpapersSection } from "@/components/settings/components/tabs-details/preferences-tab-details/WallpapersSection";
 import WallpaperBrightnessSection from "@/components/settings/components/tabs-details/preferences-tab-details/WallpaperBrightnessSection";
-import WallpaperBlurSection from "@/components/settings/components/tabs-details/preferences-tab-details/WallpaperBlurSection";
 import AccentSection from "@/components/settings/components/tabs-details/preferences-tab-details/AccentSection";
-import BlurSection from "@/components/settings/components/tabs-details/preferences-tab-details/BlurSection";
-import type { Accent, BlurSize, Theme } from "@/types";
+import StyleSection, {
+  type StyleValues,
+} from "@/components/settings/components/tabs-details/preferences-tab-details/StyleSection";
+import type { Accent, Theme } from "@/types";
 
 export interface FullPreferencesStepProps {
   theme: Theme;
@@ -14,12 +16,10 @@ export interface FullPreferencesStepProps {
   onWallpaperChange: (wallpaper: string) => void;
   wallpaperBrightness: string;
   onWallpaperBrightnessChange: (brightness: string) => void;
-  wallpaperBlur: string;
-  onWallpaperBlurChange: (blur: string) => void;
   accent: Accent;
   onAccentChange: (accent: Accent) => void;
-  blur: BlurSize;
-  onBlurChange: (blur: BlurSize) => void;
+  styleValues: StyleValues;
+  onUpdateStyle: (updates: Partial<StyleValues>) => void;
 }
 
 const WIZARD_PREFERENCES_GRID_COLS =
@@ -32,62 +32,59 @@ export function FullPreferencesStep({
   onWallpaperChange,
   wallpaperBrightness,
   onWallpaperBrightnessChange,
-  wallpaperBlur,
-  onWallpaperBlurChange,
   accent,
   onAccentChange,
-  blur,
-  onBlurChange,
+  styleValues,
+  onUpdateStyle,
 }: FullPreferencesStepProps) {
   return (
     <div className="flex flex-col gap-y-8 w-full p-5 sm:p-7">
-      {/* Row 1: Theme Selection */}
-      <div className="flex flex-col gap-y-2">
-        <Typography as="h3" variant="md" weight="medium" className="px-1">
-          Choose Theme
-        </Typography>
-        <ChooseTheme
-          value={theme}
-          onChange={onThemeChange}
-          wallpaper={wallpaper}
-          gridClassName={WIZARD_PREFERENCES_GRID_COLS}
-        />
-      </div>
+      {/* Theme & Accent */}
+      <SettingSection
+        title="Theme & Accent"
+        description="Choose light or dark appearance and your accent color."
+        divided
+        contentClassName="gap-y-6"
+      >
+        <div className="flex flex-col gap-y-2">
+          <Typography as="h4" variant="sm" weight="semibold">
+            Choose Theme
+          </Typography>
+          <ChooseTheme
+            value={theme}
+            onChange={onThemeChange}
+            wallpaper={wallpaper}
+            gridClassName={WIZARD_PREFERENCES_GRID_COLS}
+          />
+        </div>
+        <AccentSection value={accent} onChange={onAccentChange} />
+      </SettingSection>
 
-      {/* Row 2: Wallpapers & Backgrounds */}
-      <div className="flex flex-col gap-y-2">
+      {/* Wallpaper */}
+      <SettingSection
+        title="Wallpaper"
+        description="Pick a background image or solid color and adjust its brightness."
+        divided
+        contentClassName="gap-y-6"
+      >
         <WallpapersSection
           value={wallpaper}
           onSelect={onWallpaperChange}
           gridClassName={WIZARD_PREFERENCES_GRID_COLS}
         />
-      </div>
-
-      {/* Row 3: Wallpaper Brightness (Own Row) */}
-      <div className="flex flex-col gap-y-2 px-1">
         <WallpaperBrightnessSection
           value={wallpaperBrightness}
           onChange={onWallpaperBrightnessChange}
         />
-      </div>
+      </SettingSection>
 
-      {/* Row 4: Wallpaper Blur (Own Row) */}
-      <div className="flex flex-col gap-y-2 px-1">
-        <WallpaperBlurSection
-          value={wallpaperBlur}
-          onChange={onWallpaperBlurChange}
-        />
-      </div>
-
-      {/* Row 5: Accent Color (Own Row) */}
-      <div className="flex flex-col gap-y-2 px-1">
-        <AccentSection value={accent} onChange={onAccentChange} />
-      </div>
-
-      {/* Row 6: UI Glassmorphism Blur (Own Row) */}
-      <div className="flex flex-col gap-y-2 px-1">
-        <BlurSection value={blur} onChange={onBlurChange} />
-      </div>
+      {/* UI Style */}
+      <StyleSection
+        value={styleValues.ui_style}
+        onChange={(nextStyle) => onUpdateStyle({ ui_style: nextStyle })}
+        styleValues={styleValues}
+        onUpdateStyle={onUpdateStyle}
+      />
     </div>
   );
 }

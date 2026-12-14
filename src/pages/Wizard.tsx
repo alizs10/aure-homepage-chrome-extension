@@ -5,11 +5,17 @@ import { Navigate, useNavigate } from "react-router-dom";
 import type {
   Accent,
   BlurSize,
+  SaturationLevel,
   SearchEngineId,
   Settings,
+  UIStyle,
   WallpaperBlur,
   WallpaperBrightness,
 } from "@/types";
+import {
+  GLASS_PRESETS,
+  type StyleValues,
+} from "@/components/settings/components/tabs-details/preferences-tab-details/StyleSection";
 import {
   wizardSchema,
   type WizardFormValues,
@@ -37,15 +43,25 @@ export default function Wizard() {
   const [currentStep, setCurrentStep] = useState(1);
   const navigate = useNavigate();
 
+  const defaultPreset =
+    GLASS_PRESETS.find((p) => p.id === (isFirefox ? "smooth" : "frosted")) ??
+    GLASS_PRESETS[0];
+
   const initialDefaults: WizardFormValues = {
     name: "",
     theme: "system",
     wallpaper: "default",
     wallpaper_brightness: "100",
-    wallpaper_blur: isFirefox ? "xs" : "none",
+    wallpaper_blur: defaultPreset.wallpaperBlur,
     accent: "golden",
-    blur: isFirefox ? "none" : "xs",
+    blur: defaultPreset.blur,
+    saturation: defaultPreset.saturation,
+    ui_style: "glass",
+    glass_bg_color: defaultPreset.bgColor,
+    glass_bg_opacity: defaultPreset.opacity,
+    solid_bg_color: undefined,
     search_engine: "google",
+    open_search_in_new_tab: false,
     enable_ip_checker: false,
   };
 
@@ -65,10 +81,18 @@ export default function Wizard() {
   const theme = watch("theme");
   const wallpaper = watch("wallpaper");
   const wallpaperBrightness = watch("wallpaper_brightness") ?? "100";
-  const wallpaperBlur = watch("wallpaper_blur") ?? (isFirefox ? "xs" : "none");
+  const wallpaperBlur =
+    (watch("wallpaper_blur") as WallpaperBlur) ?? defaultPreset.wallpaperBlur;
   const accent = (watch("accent") as Accent) ?? "golden";
-  const blur = (watch("blur") as BlurSize) ?? (isFirefox ? "none" : "xs");
+  const blur = (watch("blur") as BlurSize) ?? defaultPreset.blur;
+  const saturation =
+    (watch("saturation") as SaturationLevel) ?? defaultPreset.saturation;
+  const uiStyle = (watch("ui_style") as UIStyle) ?? "glass";
+  const glassBgColor = watch("glass_bg_color");
+  const glassBgOpacity = watch("glass_bg_opacity") ?? defaultPreset.opacity;
+  const solidBgColor = watch("solid_bg_color");
   const searchEngine = (watch("search_engine") as SearchEngineId) ?? "google";
+  const openSearchInNewTab = watch("open_search_in_new_tab") ?? false;
   const enableIpChecker = watch("enable_ip_checker") ?? false;
 
   // Reactively apply live preview on mount and whenever appearance preferences change
@@ -77,9 +101,14 @@ export default function Wizard() {
       theme,
       wallpaper,
       wallpaper_brightness: wallpaperBrightness as WallpaperBrightness,
-      wallpaper_blur: wallpaperBlur as WallpaperBlur,
+      wallpaper_blur: wallpaperBlur,
       accent,
       blur,
+      saturation,
+      ui_style: uiStyle,
+      glass_bg_color: glassBgColor,
+      glass_bg_opacity: glassBgOpacity,
+      solid_bg_color: solidBgColor,
     });
 
     return () => {
@@ -92,6 +121,11 @@ export default function Wizard() {
     wallpaperBlur,
     accent,
     blur,
+    saturation,
+    uiStyle,
+    glassBgColor,
+    glassBgOpacity,
+    solidBgColor,
     updatePreview,
     setPreview,
   ]);
@@ -108,20 +142,40 @@ export default function Wizard() {
     setValue("wallpaper_brightness", brightness, { shouldDirty: true });
   };
 
-  const handleWallpaperBlurChange = (blurVal: string) => {
-    setValue("wallpaper_blur", blurVal, { shouldDirty: true });
-  };
-
   const handleAccentChange = (accentVal: Accent) => {
     setValue("accent", accentVal, { shouldDirty: true });
   };
 
-  const handleBlurChange = (blurVal: BlurSize) => {
-    setValue("blur", blurVal, { shouldDirty: true });
+  const handleStyleUpdate = (updates: Partial<StyleValues>) => {
+    if ("ui_style" in updates) {
+      setValue("ui_style", updates.ui_style, { shouldDirty: true });
+    }
+    if ("glass_bg_color" in updates) {
+      setValue("glass_bg_color", updates.glass_bg_color, { shouldDirty: true });
+    }
+    if ("glass_bg_opacity" in updates) {
+      setValue("glass_bg_opacity", updates.glass_bg_opacity, { shouldDirty: true });
+    }
+    if ("solid_bg_color" in updates) {
+      setValue("solid_bg_color", updates.solid_bg_color, { shouldDirty: true });
+    }
+    if ("blur" in updates) {
+      setValue("blur", updates.blur, { shouldDirty: true });
+    }
+    if ("saturation" in updates) {
+      setValue("saturation", updates.saturation, { shouldDirty: true });
+    }
+    if ("wallpaper_blur" in updates) {
+      setValue("wallpaper_blur", updates.wallpaper_blur, { shouldDirty: true });
+    }
   };
 
   const handleSearchEngineChange = (engineId: SearchEngineId) => {
     setValue("search_engine", engineId, { shouldDirty: true });
+  };
+
+  const handleToggleOpenSearchInNewTab = (enabled: boolean) => {
+    setValue("open_search_in_new_tab", enabled, { shouldDirty: true });
   };
 
   const handleToggleIpChecker = (enabled: boolean) => {
@@ -160,13 +214,19 @@ export default function Wizard() {
       theme: data.theme,
       wallpaper: data.wallpaper,
       wallpaper_blur:
-        (data.wallpaper_blur as WallpaperBlur) || (isFirefox ? "xs" : "none"),
+        (data.wallpaper_blur as WallpaperBlur) || defaultPreset.wallpaperBlur,
       wallpaper_brightness:
         (data.wallpaper_brightness as WallpaperBrightness) || "100",
-      blur: (data.blur as BlurSize) || (isFirefox ? "none" : "xs"),
+      blur: (data.blur as BlurSize) || defaultPreset.blur,
+      saturation:
+        (data.saturation as SaturationLevel) || defaultPreset.saturation,
+      ui_style: data.ui_style || "glass",
+      glass_bg_color: data.glass_bg_color,
+      glass_bg_opacity: data.glass_bg_opacity ?? defaultPreset.opacity,
+      solid_bg_color: data.solid_bg_color,
       accent: (data.accent as Accent) || "golden",
       search_engine: (data.search_engine as SearchEngineId) || "google",
-      open_search_in_new_tab: false,
+      open_search_in_new_tab: data.open_search_in_new_tab ?? false,
       open_bookmarks_in_new_tab: false,
       show_top_sites: true,
       show_favorites: true,
@@ -223,18 +283,26 @@ export default function Wizard() {
                 theme={theme}
                 wallpaper={wallpaper}
                 wallpaperBrightness={wallpaperBrightness}
-                wallpaperBlur={wallpaperBlur}
                 accent={accent}
-                blur={blur}
+                styleValues={{
+                  ui_style: uiStyle,
+                  glass_bg_color: glassBgColor,
+                  glass_bg_opacity: glassBgOpacity,
+                  solid_bg_color: solidBgColor,
+                  blur,
+                  saturation,
+                  wallpaper_blur: wallpaperBlur,
+                }}
                 searchEngine={searchEngine}
+                openSearchInNewTab={openSearchInNewTab}
                 enableIpChecker={enableIpChecker}
                 onThemeChange={handleThemeChange}
                 onWallpaperChange={handleWallpaperChange}
                 onBrightnessChange={handleBrightnessChange}
-                onWallpaperBlurChange={handleWallpaperBlurChange}
                 onAccentChange={handleAccentChange}
-                onBlurChange={handleBlurChange}
+                onStyleUpdate={handleStyleUpdate}
                 onSearchEngineChange={handleSearchEngineChange}
+                onToggleOpenSearchInNewTab={handleToggleOpenSearchInNewTab}
                 onToggleIpChecker={handleToggleIpChecker}
                 onNext={next}
               />

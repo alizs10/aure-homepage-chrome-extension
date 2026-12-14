@@ -16,7 +16,7 @@ import BlurSection from "./BlurSection";
 import SaturationSection from "./SaturationSection";
 import WallpaperBlurSection from "./WallpaperBlurSection";
 
-const GLASS_PRESETS: {
+export const GLASS_PRESETS: {
     id: string;
     label: string;
     bgColor: string | undefined;
@@ -63,29 +63,61 @@ const GLASS_PRESETS: {
     },
 ];
 
+export interface StyleValues {
+    ui_style?: UIStyle;
+    glass_bg_color?: string;
+    glass_bg_opacity?: number;
+    solid_bg_color?: string;
+    blur?: BlurSize;
+    saturation?: SaturationLevel;
+    wallpaper_blur?: WallpaperBlur;
+}
+
 export default function StyleSection({
     value,
     onChange,
+    styleValues,
+    onUpdateStyle,
 }: {
     value?: UIStyle;
     onChange?: (val: UIStyle) => void;
+    styleValues?: StyleValues;
+    onUpdateStyle?: (updates: Partial<StyleValues>) => void;
 } = {}) {
     const { settings, update } = useSettingsStore();
-    const selectedStyle: UIStyle = value !== undefined ? value : (settings?.ui_style ?? "glass");
+    const isControlled = onUpdateStyle !== undefined || styleValues !== undefined;
+    const activeValues: StyleValues = isControlled
+        ? (styleValues ?? {})
+        : {
+              ui_style: settings?.ui_style,
+              glass_bg_color: settings?.glass_bg_color,
+              glass_bg_opacity: settings?.glass_bg_opacity,
+              solid_bg_color: settings?.solid_bg_color,
+              blur: settings?.blur,
+              saturation: settings?.saturation,
+              wallpaper_blur: settings?.wallpaper_blur,
+          };
+
+    const selectedStyle: UIStyle = value !== undefined ? value : (activeValues.ui_style ?? "glass");
     const [customSelected, setCustomSelected] = useState(false);
+
+    const applyUpdates = (updates: Partial<StyleValues>) => {
+        if (onUpdateStyle) onUpdateStyle(updates);
+        else void update(updates);
+    };
 
     const handleChange = (nextStyle: UIStyle) => {
         if (onChange) onChange(nextStyle);
-        else void update({ ui_style: nextStyle });
+        else applyUpdates({ ui_style: nextStyle });
     };
 
     const matchedPreset = GLASS_PRESETS.find(
         (preset) =>
-            (settings?.glass_bg_color || undefined) === preset.bgColor &&
-            (settings?.glass_bg_opacity ?? 8) === preset.opacity &&
-            (settings?.blur ?? "md") === preset.blur &&
-            (settings?.saturation ?? "default") === preset.saturation &&
-            (settings?.wallpaper_blur ?? "none") === preset.wallpaperBlur,
+            (activeValues.glass_bg_color || undefined) === preset.bgColor &&
+            (activeValues.glass_bg_opacity ?? 8) === preset.opacity &&
+            (activeValues.blur ?? "md") === preset.blur &&
+            (activeValues.saturation ?? "default") === preset.saturation &&
+            (activeValues.wallpaper_blur ?? "none") === preset.wallpaperBlur,
     )?.id;
 
     const activePresetTab = customSelected || !matchedPreset ? "custom" : matchedPreset;
@@ -128,7 +160,7 @@ export default function StyleSection({
                                     const preset = GLASS_PRESETS.find((p) => p.id === presetId);
                                     if (!preset) return;
                                     setCustomSelected(false);
-                                    void update({
+                                    applyUpdates({
                                         glass_bg_color: preset.bgColor,
                                         glass_bg_opacity: preset.opacity,
                                         blur: preset.blur,
@@ -163,16 +195,42 @@ export default function StyleSection({
                             isLocked && "opacity-50 pointer-events-none select-none",
                         )}
                     >
-                        <BackgroundSection mode="glass" />
-                        <BlurSection />
-                        <SaturationSection />
-                        <WallpaperBlurSection />
+                        <BackgroundSection
+                            mode="glass"
+                            uiStyle={selectedStyle}
+                            glassBgColor={activeValues.glass_bg_color}
+                            glassBgOpacity={activeValues.glass_bg_opacity}
+                            solidBgColor={activeValues.solid_bg_color}
+                            onUpdate={isControlled ? applyUpdates : undefined}
+                        />
+                        <BlurSection
+                            value={isControlled ? (activeValues.blur ?? "md") : undefined}
+                            onChange={isControlled ? (b) => applyUpdates({ blur: b }) : undefined}
+                        />
+                        <SaturationSection
+                            value={isControlled ? (activeValues.saturation ?? "default") : undefined}
+                            onChange={isControlled ? (s) => applyUpdates({ saturation: s }) : undefined}
+                        />
+                        <WallpaperBlurSection
+                            value={isControlled ? (activeValues.wallpaper_blur ?? "none") : undefined}
+                            onChange={isControlled ? (wb) => applyUpdates({ wallpaper_blur: wb as WallpaperBlur }) : undefined}
+                        />
                     </div>
                 </TabsPanel>
 
                 <TabsPanel value="solid" className="flex flex-col gap-y-6">
-                    <BackgroundSection mode="solid" />
-                    <WallpaperBlurSection />
+                    <BackgroundSection
+                        mode="solid"
+                        uiStyle={selectedStyle}
+                        glassBgColor={activeValues.glass_bg_color}
+                        glassBgOpacity={activeValues.glass_bg_opacity}
+                        solidBgColor={activeValues.solid_bg_color}
+                        onUpdate={isControlled ? applyUpdates : undefined}
+                    />
+                    <WallpaperBlurSection
+                        value={isControlled ? (activeValues.wallpaper_blur ?? "none") : undefined}
+                        onChange={isControlled ? (wb) => applyUpdates({ wallpaper_blur: wb as WallpaperBlur }) : undefined}
+                    />
                 </TabsPanel>
             </SettingSection>
         </Tabs>

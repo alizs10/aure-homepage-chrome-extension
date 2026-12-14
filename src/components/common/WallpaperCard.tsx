@@ -74,8 +74,8 @@ export default function WallpaperCard({
                   backgroundColor: lightVariant,
                   ...(darkVariant
                     ? {
-                        clipPath: "polygon(0 0, 0 0, 100% 100%, 0% 100%)",
-                      }
+                      clipPath: "polygon(0 0, 0 0, 100% 100%, 0% 100%)",
+                    }
                     : undefined),
                 }}
                 className="w-full h-full"
@@ -88,8 +88,8 @@ export default function WallpaperCard({
                 style={
                   darkVariant
                     ? {
-                        clipPath: "polygon(0 0, 0 0, 100% 100%, 0% 100%)",
-                      }
+                      clipPath: "polygon(0 0, 0 0, 100% 100%, 0% 100%)",
+                    }
                     : undefined
                 }
               />
@@ -97,11 +97,12 @@ export default function WallpaperCard({
         </div>
 
         {showName && (
-          <div className="absolute bottom-2 left-2 pointer-events-none">
+          <div className="absolute bottom-3 left-3 pointer-events-none">
             <Badge
               size={badgeSize}
               variant={badgeVariant}
               className="text-foreground"
+              surfaceStyle="solid"
             >
               {name}
             </Badge>
