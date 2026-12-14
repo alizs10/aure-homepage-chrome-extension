@@ -59,7 +59,7 @@
   "packages": {
     "@astrojs/compiler": ["@astrojs/compiler@4.0.0", "", {}, "sha512-eouss7G8ygdZqHuke033VMcVw5HTZUu+PXd/h06DGDUg/jt5btPYPqh66ENWw/mU78rBrf/oeC4oqoBwMtDMNA=="],
 
-    "@aure/ui": ["@aure/ui@github:alizs10/aure-ui#d1db2a5", { "dependencies": { "@base-ui/react": "^1.6.0", "clsx": "^2.1.1", "lucide-react": "^1.52.0", "tailwind-merge": "^3.6.0" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "alizs10-aure-ui-d1db2a5"],
+    "@aure/ui": ["@aure/ui@github:alizs10/aure-ui#d3f42b3", { "dependencies": { "@base-ui/react": "^1.6.0", "clsx": "^2.1.1", "lucide-react": "^1.52.0", "tailwind-merge": "^3.6.0" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "alizs10-aure-ui-d3f42b3"],
 
     "@babel/code-frame": ["@babel/code-frame@7.29.7", "", { "dependencies": { "@babel/helper-validator-identifier": "^7.29.7", "js-tokens": "^4.0.0", "picocolors": "^1.1.1" } }, "sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw=="],
 

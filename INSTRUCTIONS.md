@@ -85,6 +85,16 @@ Important existing design decisions include:
 
 Do not introduce a competing color system, typography system, spacing system, glass system, or theme mechanism.
 
+### Scrollable Glass Containers
+
+`.glass` and `.glass-sm` render their 1px rim border via `::before` (`position: absolute; inset: 0`) without a `z-index`. Any scrollable, `sticky`, `z-*`, or background-filled child (`bg-muted`, `hover:bg-muted`, sticky header gradients) placed flush against `.glass` will paint over the 1px rim border.
+
+Always structure scrollable glass containers using the three-layer pattern (see `src/components/settings/components/TabDetails.tsx` and `src/components/home/Suggestions.tsx`):
+
+1. **Outer shell**: `relative z-0 rounded-3xl flex flex-col overflow-hidden` (no `glass` on the shell).
+2. **Glass backdrop layer**: `<div aria-hidden="true" className="glass absolute inset-0 -z-10 rounded-[inherit] pointer-events-none" />` (add `glass-overlay` if needed).
+3. **Inset scroll container**: `m-[2px] overflow-y-auto scrollbar-none rounded-[calc(1.5rem-2px)]` (matching the outer radius minus `2px`), and use `rounded-t-[calc(1.5rem-2px)]` on any sticky header inside it.
+
 Prefer existing semantic classes and CSS variables such as:
 
 * `background`
