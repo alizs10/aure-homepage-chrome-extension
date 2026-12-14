@@ -1,5 +1,4 @@
 import PaginationDots from "@/components/home/PaginationDots";
-import browser from 'webextension-polyfill';
 import SearchInput from "@/components/home/SearchInput";
 import LayoutCustomizer from "@/components/home/customizer/LayoutCustomizer";
 import Favorites from "@/components/home/favorites/Favorites";
@@ -12,8 +11,7 @@ import { useSettingsStore } from "@/stores";
 import type { WidgetId, WidgetPosition } from "@/types";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { Settings2Icon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { isFirefox } from "@/lib/browser";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import TopSites from "../components/home/TopSites";
 import Folders from "../components/home/folders/Folders";
@@ -47,57 +45,6 @@ export default function Home() {
 
     const { currentPage, totalPages, setCurrentPage, viewportSize } = useWidgetPagination(widgetLayout?.totalPages);
     const [isCustomizing, setIsCustomizing] = useState(false);
-
-    useEffect(() => {
-        const isNewTabPage =
-            window.location.href.startsWith('chrome://newtab') ||
-            window.location.href.startsWith('about:newtab') ||
-            window.location.href.startsWith('about:home') ||
-            window.location.pathname.endsWith('/newtab.html') ||
-            window.location.pathname.endsWith('/index.html') ||
-            window.location.protocol === 'moz-extension:';
-
-        if (!isNewTabPage) return;
-
-        const hasHandledFocus = sessionStorage.getItem('aure_focus_bypass');
-
-        if (isFirefox) {
-            // If tab was opened with #focused, mark as handled and normalize URL
-            if (window.location.hash.includes('focused')) {
-                sessionStorage.setItem('aure_focus_bypass', 'true');
-                window.history.replaceState(null, "", window.location.pathname + '#/');
-                return;
-            }
-
-            // On initial Firefox newtab, Firefox locks focus to the URL bar/search bar.
-            // Swapping tab when visible creates a fresh tab that properly focuses page content.
-            if (!hasHandledFocus) {
-                sessionStorage.setItem('aure_focus_bypass', 'swapping');
-                const requestSwap = () => {
-                    if (document.visibilityState !== 'visible') {
-                        return;
-                    }
-                    document.removeEventListener('visibilitychange', requestSwap);
-                    browser.runtime.sendMessage({ action: 'SWAP_FIREFOX_NEWTAB_FOR_FOCUS' }).catch(() => { });
-                };
-
-                if (document.visibilityState === 'visible') {
-                    requestSwap();
-                } else {
-                    document.addEventListener('visibilitychange', requestSwap);
-                }
-            }
-            return;
-        }
-
-        // Chrome Focus Bypass (reloads once with ?focused to release Omnibox focus)
-        if (!hasHandledFocus && window.location.search !== "?focused") {
-            sessionStorage.setItem('aure_focus_bypass', 'true');
-            window.location.search = "?focused";
-        } else if (window.location.search === "?focused") {
-            window.history.replaceState(null, "", window.location.pathname + window.location.hash);
-        }
-    }, []);
 
     const currentPageHasWidgets = widgetLayout?.positions?.some(p => p.page === currentPage) ?? false;
 

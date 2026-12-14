@@ -1,19 +1,49 @@
+import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { useImage } from "@/hooks/useImage";
 import { useWallpaperBackground } from "@/hooks/useWallpaperBackground";
 import { useSettingsStore } from "@/stores";
 import { wallpaperBlurOptions, wallpaperBrightnessOptions } from "@/types";
 import { isFirefox } from "@/lib/browser";
 import { isColor } from "@/features/wallpapers";
+import { LOCAL_STORAGE_KEYS } from "@/constants/storage_keys";
+
+function getCachedValue(key: string): string | undefined {
+    try {
+        return localStorage.getItem(key) ?? undefined;
+    } catch {
+        return undefined;
+    }
+}
 
 export default function Background() {
     const { background, isLoading } = useWallpaperBackground();
     const isColorBg = isColor(background);
-    const status = useImage(isColorBg ? "" : (background ?? ""));
-    const isLoaded = isColorBg ? true : status === "loaded";
 
-    const wallpaperBlur = useSettingsStore((s) => s.preview?.wallpaper_blur ?? s.settings?.wallpaper_blur ?? (isFirefox ? "xs" : "none"));
-    const wallpaperBrightness = useSettingsStore((s) => s.preview?.wallpaper_brightness ?? s.settings?.wallpaper_brightness ?? "100");
+    const persistedBlur = useSettingsStore((s) => s.settings?.wallpaper_blur);
+    const persistedBrightness = useSettingsStore((s) => s.settings?.wallpaper_brightness);
+    const previewBlur = useSettingsStore((s) => s.preview?.wallpaper_blur);
+    const previewBrightness = useSettingsStore((s) => s.preview?.wallpaper_brightness);
+
+    const wallpaperBlur = previewBlur ?? persistedBlur ?? getCachedValue(LOCAL_STORAGE_KEYS.wallpaperBlur) ?? (isFirefox ? "xs" : "none");
+    const wallpaperBrightness = previewBrightness ?? persistedBrightness ?? getCachedValue(LOCAL_STORAGE_KEYS.wallpaperBrightness) ?? "100";
+
+    useEffect(() => {
+        if (!persistedBlur) return;
+        try {
+            localStorage.setItem(LOCAL_STORAGE_KEYS.wallpaperBlur, persistedBlur);
+        } catch {
+            // Ignore storage errors
+        }
+    }, [persistedBlur]);
+
+    useEffect(() => {
+        if (!persistedBrightness) return;
+        try {
+            localStorage.setItem(LOCAL_STORAGE_KEYS.wallpaperBrightness, persistedBrightness);
+        } catch {
+            // Ignore storage errors
+        }
+    }, [persistedBrightness]);
 
     const blurOption = wallpaperBlurOptions.find((opt) => opt.key === wallpaperBlur);
     const brightnessOption = wallpaperBrightnessOptions.find((opt) => opt.key === wallpaperBrightness);
@@ -21,27 +51,21 @@ export default function Background() {
     const blurValue = blurOption?.value ?? "0px";
     const brightnessValue = brightnessOption?.value ?? "100%";
 
-    if (isLoading && !background) {
+    if (isLoading || !background) {
         return null;
     }
 
     return (
         <motion.div
-            key={background}
             style={{
                 backgroundColor: isColorBg ? background : undefined,
                 backgroundImage: isColorBg ? undefined : `url(${background})`,
             }}
-            initial={{
-                opacity: 0,
-                filter: `blur(${blurValue}) brightness(${brightnessValue})`,
-            }}
+            initial={false}
             animate={{
-                opacity: isLoaded ? 1 : 0,
                 filter: `blur(${blurValue}) brightness(${brightnessValue})`,
             }}
             transition={{
-                opacity: { ease: "linear", duration: 0.5 },
                 filter: { ease: "easeOut", duration: 0.3 },
             }}
             className="absolute -inset-16 -z-1 bg-center bg-cover"

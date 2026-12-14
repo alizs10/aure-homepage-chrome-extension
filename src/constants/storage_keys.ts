@@ -16,4 +16,8 @@ export const SYNC_STORAGE_KEYS = {
 export const LOCAL_STORAGE_KEYS = {
     selectedPage: 'aure_selected_page',
     ipData: 'aure_ip_data',
+    theme: 'aure_theme',
+    wallpaperBg: 'aure_wallpaper_bg',
+    wallpaperBlur: 'aure_wallpaper_blur',
+    wallpaperBrightness: 'aure_wallpaper_brightness',
 } as const;

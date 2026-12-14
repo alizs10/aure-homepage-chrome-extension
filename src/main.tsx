@@ -7,8 +7,16 @@ import Wrappers from './Wrappers.tsx';
 import App from './App.tsx';
 import './index.css';
 import { preloadFaviconCache } from './lib/favicon';
-import { isFirefox } from './lib/browser';
-import browser from 'webextension-polyfill';
+import { LOCAL_STORAGE_KEYS } from './constants/storage_keys';
+import type { Theme } from './types';
+
+declare global {
+  interface Window {
+    __aureSwappingTab?: boolean;
+    __aureSwapSkipped?: boolean;
+    __aureMountApp?: () => void;
+  }
+}
 
 // Configure Zod for strict Content Security Policy (skips new Function() JIT eval probe)
 z.config({ jitless: true });
@@ -19,34 +27,34 @@ if (import.meta.env.DEV) {
   });
 }
 
-// Preload cached favicons into memory for instant synchronous rendering
-preloadFaviconCache();
+// Ensure theme class is synced even if preboot.js didn't run (e.g., non-HTML entry)
+const cachedTheme = localStorage.getItem(LOCAL_STORAGE_KEYS.theme) as Theme | null;
+const initialIsDark =
+  cachedTheme === 'dark' ||
+  ((!cachedTheme || cachedTheme === 'system') &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.classList.toggle('dark', initialIsDark);
 
-// 🌟 Firefox focus bypass: immediately swap tab on new tab load to give web content focus
-if (isFirefox) {
-  if (window.location.hash.includes('focused')) {
-    sessionStorage.setItem('aure_focus_bypass', 'true');
-    window.history.replaceState(null, '', window.location.pathname + '#/');
-  } else if (!sessionStorage.getItem('aure_focus_bypass')) {
-    sessionStorage.setItem('aure_focus_bypass', 'swapping');
-    const requestSwap = () => {
-      if (document.visibilityState !== 'visible') return;
-      document.removeEventListener('visibilitychange', requestSwap);
-      browser.runtime.sendMessage({ action: 'SWAP_FIREFOX_NEWTAB_FOR_FOCUS' }).catch(() => {});
-    };
+let hasMounted = false;
+const mountApp = () => {
+  if (hasMounted) return;
+  hasMounted = true;
+  document.documentElement.style.backgroundColor = '';
 
-    if (document.visibilityState === 'visible') {
-      requestSwap();
-    } else {
-      document.addEventListener('visibilitychange', requestSwap);
-    }
-  }
+  // Preload cached favicons into memory for instant synchronous rendering
+  preloadFaviconCache();
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <Wrappers>
+        <App />
+      </Wrappers>
+    </StrictMode>,
+  );
+};
+
+if (window.__aureSwappingTab && !window.__aureSwapSkipped) {
+  window.__aureMountApp = mountApp;
+} else {
+  mountApp();
 }
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Wrappers>
-      <App />
-    </Wrappers>
-  </StrictMode>,
-);

@@ -7,6 +7,7 @@ import { useCalendar } from "./components/widgets/calendar/hooks/useCalendar";
 import { usePetHouse } from "./components/widgets/pet-house/hooks/usePetHouse";
 import { useNotesAndChecklists } from "./components/widgets/notes-and-checklists/hooks/useNotesAndChecklists";
 import { useFavorites, useFolders, useRoutines } from "@/features/bookmarks";
+import { useWallpaperStore } from "@/features/wallpapers";
 import { blurOptions, saturationOptions } from "@/types";
 import { useTheme } from "./hooks/useTheme";
 import {
@@ -22,6 +23,7 @@ import { useProgresses } from "./components/widgets/progresses/hooks/useProgress
 import { db } from "./lib/db";
 import { ensureSyncMetadataForExistingRows } from "./lib/sync/tracker";
 import { subscribeToSyncUpdates } from "./lib/sync/reload";
+import Background from "./components/common/Background";
 
 type AppLoaderProps = {
     children: React.ReactNode;
@@ -44,12 +46,15 @@ export default function AppLoader({ children }: AppLoaderProps) {
     const { initialize: initPomodoro, loading: isPomodoroLoading } = usePomodoro();
     const { initialize: initCounters, loading: isCountersLoading } = useCounters();
     const { initialize: initProgresses, loading: isProgressesLoading } = useProgresses();
+    const fetchWallpapers = useWallpaperStore((s) => s.fetchWallpapers);
+    const wallpapersInitialized = useWallpaperStore((s) => s.initialized);
 
-    const isLoading = loading || isFavoritesLoading || isFoldersLoading || isRoutinesLoading || isMoodsLoading || isCalendarLoading || isPetHouseLoading || isNotesLoading || isPomodoroLoading || isCountersLoading || isProgressesLoading;
+    const isLoading = loading || !wallpapersInitialized || isFavoritesLoading || isFoldersLoading || isRoutinesLoading || isMoodsLoading || isCalendarLoading || isPetHouseLoading || isNotesLoading || isPomodoroLoading || isCountersLoading || isProgressesLoading;
     const location = useLocation();
 
     useEffect(() => {
         load();
+        fetchWallpapers();
         initNotes();
         initMoods();
         initCalendar();
@@ -68,7 +73,7 @@ export default function AppLoader({ children }: AppLoaderProps) {
         return () => {
             unsubscribeSync();
         };
-    }, [load, initNotes, initMoods, initCalendar, initPetHouse, initFavorites, initFolders, initRoutines, initPomodoro, initCounters, initProgresses]);
+    }, [load, fetchWallpapers, initNotes, initMoods, initCalendar, initPetHouse, initFavorites, initFolders, initRoutines, initPomodoro, initCounters, initProgresses]);
 
     useEffect(() => {
         // If still loading, already done, or no settings (fresh user), do nothing synchronously
@@ -190,9 +195,13 @@ export default function AppLoader({ children }: AppLoaderProps) {
         return <>{children}</>;
     }
 
-    // 1. Block rendering while initial data is loading
+    // 1. Render background immediately while initial data is loading
     if (isLoading) {
-        return null;
+        return (
+            <div className="relative h-screen max-h-screen w-screen overflow-hidden z-0 flex flex-col">
+                <Background />
+            </div>
+        );
     }
 
     // 2. Handle fresh users (no settings yet)
@@ -204,9 +213,13 @@ export default function AppLoader({ children }: AppLoaderProps) {
         return <>{children}</>;
     }
 
-    // 3. Block rendering for existing users until migrations complete
+    // 3. Keep background rendered for existing users until migrations complete
     if (!migrationsDone) {
-        return null;
+        return (
+            <div className="relative h-screen max-h-screen w-screen overflow-hidden z-0 flex flex-col">
+                <Background />
+            </div>
+        );
     }
 
     // 4. Handle onboarded users attempting to access the wizard

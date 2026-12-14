@@ -1,16 +1,40 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { useSettingsStore } from "@/stores";
+import { LOCAL_STORAGE_KEYS } from "@/constants/storage_keys";
 import type { Theme } from "@/types";
 import { ThemeContext } from "./ThemeContext";
+
+function getCachedTheme(): Theme | null {
+    try {
+        const value = localStorage.getItem(LOCAL_STORAGE_KEYS.theme);
+        if (value === "light" || value === "dark" || value === "system") {
+            return value;
+        }
+    } catch {
+        // Ignore storage errors
+    }
+    return null;
+}
 
 export function ThemeProvider({
     children,
 }: {
     children: ReactNode;
 }) {
-    const theme = useSettingsStore((s) => s.preview?.theme ?? s.settings?.theme) ?? "system";
+    const persistedTheme = useSettingsStore((s) => s.settings?.theme);
+    const previewTheme = useSettingsStore((s) => s.preview?.theme);
+    const theme = previewTheme ?? persistedTheme ?? getCachedTheme() ?? "system";
     const update = useSettingsStore((s) => s.update);
     const loading = useSettingsStore((s) => s.loading);
+
+    useEffect(() => {
+        if (!persistedTheme) return;
+        try {
+            localStorage.setItem(LOCAL_STORAGE_KEYS.theme, persistedTheme);
+        } catch {
+            // Ignore storage errors
+        }
+    }, [persistedTheme]);
 
     const [systemIsDark, setSystemIsDark] = useState(() =>
         typeof window !== "undefined"
@@ -35,7 +59,7 @@ export function ThemeProvider({
     const resolvedTheme: "light" | "dark" =
         theme === "dark" || (theme === "system" && systemIsDark) ? "dark" : "light";
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
     }, [resolvedTheme]);
 
