@@ -720,52 +720,48 @@ export default function Suggestions({
 
   if (suggestions.length === 0) {
     return (
-      <div className="absolute top-full left-0 right-0 px-4 md:px-8 lg:px-10 mt-4 z-50">
-        <div className="rounded-3xl glass overflow-clip">
-          <div className="p-4 z-10">
-            <Typography variant="md" weight="medium">
-              {headerTitle}
-            </Typography>
-          </div>
-          <div className="p-6 flex-center">
-            <Typography variant="sm" className="text-muted-foreground">
-              {emptyStateMessage}
-            </Typography>
-          </div>
-          {!isCommandMode && !hasPermission && effectiveQuery.length > 0 && (
-            <div className="p-3 flex items-center justify-between gap-x-3">
-              <div className="flex items-center gap-x-2 min-w-0">
-                <SparklesIcon className="size-4 text-primary shrink-0" />
-                <Typography
-                  variant="xs"
-                  className="text-muted-foreground truncate"
-                >
-                  Enable live {currentActiveEngine.name} search completions
-                </Typography>
-              </div>
-              <Button
-                size="xs"
-                variant="primary"
-                onClick={handleGrantPermission}
-                className="shrink-0 text-xs"
-              >
-                Grant Permission
-              </Button>
-            </div>
-          )}
+      <>
+        <div className="p-4 z-10">
+          <Typography variant="md" weight="medium">
+            {headerTitle}
+          </Typography>
         </div>
-      </div>
+        <div className="p-6 flex-center">
+          <Typography variant="sm" className="text-muted-foreground">
+            {emptyStateMessage}
+          </Typography>
+        </div>
+        {!isCommandMode && !hasPermission && effectiveQuery.length > 0 && (
+          <div className="p-3 flex items-center justify-between gap-x-3">
+            <div className="flex items-center gap-x-2 min-w-0">
+              <SparklesIcon className="size-4 text-primary shrink-0" />
+              <Typography
+                variant="xs"
+                className="text-muted-foreground truncate"
+              >
+                Enable live {currentActiveEngine.name} search completions
+              </Typography>
+            </div>
+            <Button
+              size="xs"
+              variant="primary"
+              onClick={handleGrantPermission}
+              className="shrink-0 text-xs"
+            >
+              Grant Permission
+            </Button>
+          </div>
+        )}
+      </>
     );
   }
 
   return (
-    <div className="absolute top-full left-0 right-0 px-4 md:px-8 lg:px-10 mt-4 z-50">
-      <div className="rounded-3xl glass overflow-clip">
-        <div
-          ref={scrollContainerRef}
-          onScroll={updateScrollState}
-          className="flex flex-col max-h-[calc(50vh-3rem)] overflow-y-scroll rounded-3xl scrollbar-none"
-        >
+    <div
+      ref={scrollContainerRef}
+      onScroll={updateScrollState}
+      className="flex flex-col max-h-[calc(50vh-3rem)] overflow-y-scroll rounded-3xl scrollbar-none"
+    >
           <div
             className={cn(
               "p-4 z-10 sticky top-0 rounded-t-3xl transition-colors",
@@ -848,8 +844,6 @@ export default function Suggestions({
               </Button>
             </div>
           )}
-        </div>
-      </div>
     </div>
   );
 }

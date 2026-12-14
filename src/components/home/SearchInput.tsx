@@ -1,11 +1,11 @@
 import { SearchIcon, TerminalIcon } from "lucide-react";
 import { useState, useRef, useEffect, type ChangeEvent } from "react";
 import { Button } from "@aure/ui/button";
+import { Popup } from "@aure/ui/popup";
 import { TextInput } from "@aure/ui/text-input";
 import { getDestination } from "./helpers/search";
 import Suggestions, { type Suggestion } from "./Suggestions";
 import { commands } from "@/lib/commands";
-import useClickOutside from "@/hooks/useOutsideClick";
 import { motion } from "framer-motion";
 import useWidth from "@/hooks/useWidth";
 import { useSettingsStore } from "@/stores";
@@ -13,6 +13,19 @@ import {
   getSearchEngine,
   parseEngineCommand,
 } from "@/constants/searchEngines";
+
+function getDefaultSelectedIndex(value: string): number {
+  const trimmed = value.trim();
+  if (!trimmed || value.startsWith("/")) return -1;
+  const parsed = parseEngineCommand(value);
+  if (
+    parsed.isEngineMode &&
+    (!parsed.engine || !parsed.hasSpace || !parsed.query)
+  ) {
+    return -1;
+  }
+  return 0;
+}
 
 export default function SearchInput() {
   const [searchValue, setSearchValue] = useState("");
@@ -79,15 +92,18 @@ export default function SearchInput() {
   const isEngineMode = parsedEngine.isEngineMode;
   const targetEngine = parsedEngine.engine;
 
-  const wrapperRef = useClickOutside(() => {
-    setShowSuggestions(false);
-    setInputDisplayValue(searchValue);
-    setHighlightedSuggestion(null);
-    setSelectedIndex(-1);
-  });
-
   const buttonSpace =
     width >= 1024 ? "4.5rem" : width >= 768 ? "4rem" : "3.5rem";
+
+  useEffect(() => {
+    if (!showSuggestions) return;
+    const rafId = requestAnimationFrame(() => {
+      if (document.activeElement !== inputRef.current) {
+        inputRef.current?.focus({ preventScroll: true });
+      }
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [showSuggestions]);
 
   function handleSuggestionSelect(suggestion: Suggestion) {
     if (suggestion.source === "command") {
@@ -159,7 +175,7 @@ export default function SearchInput() {
       return;
     }
 
-    if (suggestion.source === "direct") {
+    if (suggestion.source === "direct" || suggestion.id === "direct-search") {
       setInputDisplayValue(searchValue);
       return;
     }
@@ -185,10 +201,7 @@ export default function SearchInput() {
     setInputDisplayValue(newValue);
     setShowSuggestions(true);
     setHighlightedSuggestion(null);
-
-    // 🌟 FIX: Instantly clear the keyboard selection when the user manually types/deletes.
-    // This prevents Suggestions from overwriting the input with the old highlighted item.
-    setSelectedIndex(-1);
+    setSelectedIndex(getDefaultSelectedIndex(newValue));
   }
 
   function handleSearch() {
@@ -272,63 +285,86 @@ export default function SearchInput() {
   }
 
   return (
-    <div
-      ref={wrapperRef}
-      className="relative flex h-12 w-full flex-nowrap px-4 md:h-14 md:px-8 lg:h-16 lg:px-10"
-    >
-      <div className="flex min-w-0 flex-1 flex-nowrap overflow-clip rounded-3xl pointer-events-auto">
-        <motion.div
-          initial={false}
-          animate={{
-            width: searchValue ? `calc(100% - ${buttonSpace})` : "100%",
-          }}
-          transition={{ type: "spring", stiffness: 350, damping: 30 }}
-          className="z-30 shrink-0"
-        >
-          <TextInput
-            ref={inputRef}
-            className={`h-full w-full text-sm sm:px-6 sm:text-lg md:py-2.5 md:text-xl lg:px-10 lg:py-4 lg:text-2xl`}
-            placeholder={
-              isCommandMode
-                ? "Type a command..."
-                : targetEngine
-                  ? `Search with ${targetEngine.name}...`
-                  : isEngineMode
-                    ? "Choose a search engine..."
-                    : `Search with ${activeEngine.name}...`
-            }
-            value={inputDisplayValue}
-            onChange={onChange}
-            onClick={() => setShowSuggestions(true)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleSearch();
-                return;
-              }
-              if (e.key === "Escape") {
-                setShowSuggestions(false);
-                setInputDisplayValue(searchValue);
-                setHighlightedSuggestion(null);
-                setSelectedIndex(-1);
-              }
-            }}
-            autoFocus
-          />
-        </motion.div>
+    <div className="relative flex h-12 w-full flex-nowrap px-4 md:h-14 md:px-8 lg:h-16 lg:px-10">
+      <Popup
+        open={showSuggestions}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            setShowSuggestions(false);
+            setInputDisplayValue(searchValue);
+            setHighlightedSuggestion(null);
+            setSelectedIndex(-1);
+          }
+        }}
+        side="bottom"
+        align="start"
+        sideOffset={16}
+        className="w-(--anchor-width) overflow-clip"
+        trigger={(triggerProps) => (
+          <div
+            {...triggerProps}
+            onClick={undefined}
+            className="flex min-w-0 flex-1 flex-nowrap overflow-clip rounded-3xl pointer-events-auto"
+          >
+              <motion.div
+                initial={false}
+                animate={{
+                  width: searchValue ? `calc(100% - ${buttonSpace})` : "100%",
+                }}
+                transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                className="z-30 shrink-0"
+              >
+                <TextInput
+                  ref={inputRef}
+                  className={`h-full w-full text-sm sm:px-6 sm:text-lg md:py-2.5 md:text-xl lg:px-10 lg:py-4 lg:text-2xl`}
+                  placeholder={
+                    isCommandMode
+                      ? "Type a command..."
+                      : targetEngine
+                        ? `Search with ${targetEngine.name}...`
+                        : isEngineMode
+                          ? "Choose a search engine..."
+                          : `Search with ${activeEngine.name}...`
+                  }
+                  value={inputDisplayValue}
+                  onChange={onChange}
+                  onClick={() => {
+                    setShowSuggestions(true);
+                    if (selectedIndex === -1) {
+                      setSelectedIndex(getDefaultSelectedIndex(searchValue));
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleSearch();
+                      return;
+                    }
+                    if (e.key === "Escape") {
+                      e.stopPropagation();
+                      setShowSuggestions(false);
+                      setInputDisplayValue(searchValue);
+                      setHighlightedSuggestion(null);
+                      setSelectedIndex(-1);
+                    }
+                  }}
+                  autoFocus
+                />
+              </motion.div>
 
-        <div className="z-30 shrink-0">
-          <Button onClick={handleSearch} size="icon" className="ml-2 h-full min-w-fit rounded-3xl">
-            {isCommandMode ? (
-              <TerminalIcon className="size-5 md:size-6 lg:size-7" />
-            ) : (
-              <SearchIcon className="size-5 md:size-6 lg:size-7" />
-            )}
-          </Button>
-        </div>
-      </div>
-
-      {showSuggestions && (
+              <div className="z-30 shrink-0">
+                <Button onClick={handleSearch} size="icon" className="ml-2 h-full min-w-fit rounded-3xl">
+                  {isCommandMode ? (
+                    <TerminalIcon className="size-5 md:size-6 lg:size-7" />
+                  ) : (
+                    <SearchIcon className="size-5 md:size-6 lg:size-7" />
+                  )}
+                </Button>
+              </div>
+            </div>
+        )}
+      >
         <Suggestions
           searchValue={searchValue}
           isCommandMode={isCommandMode}
@@ -337,7 +373,7 @@ export default function SearchInput() {
           onSuggestionSelect={handleSuggestionSelect}
           onHighlight={handleHighlight}
         />
-      )}
+      </Popup>
     </div>
   );
 }
